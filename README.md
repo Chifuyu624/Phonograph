@@ -4,7 +4,7 @@
 
 一款免费的 Windows 本地音乐播放器。把自己的音乐文件夹加进来，按专辑、艺术家和歌单听歌。接上独立解码器后，可以在播放栏切换 WASAPI 共享、WASAPI 独占和 ASIO，兼容设备还可使用 DoP 播放 DSD。
 
-**目前正在小范围试用。** 本仓库用于项目介绍和[问题反馈](https://github.com/Chifuyu624/Phonograph/issues)，暂未公开安装包或源代码。
+**目前正在小范围试用。带 ASIO 的测试构建已暂停新增分发，等待许可确认。** 本仓库用于项目介绍和[问题反馈](https://github.com/Chifuyu624/Phonograph/issues)，暂未公开安装包或源代码。
 
 ![Phonograph 首页，左侧是资料库和自建歌单，右侧是专辑推荐与最近播放](docs/library.png)
 
