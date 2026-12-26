@@ -41,7 +41,7 @@ Local playback, library management and audio analysis work offline. The test pac
 
 ## Feedback
 
-[Open an issue](https://github.com/Chifuyu624/Phonograph/issues/new/choose) in English or Chinese. For playback problems include the app version, Windows version, output mode, device, driver, track format and steps leading to the problem. Stop playback if you hear a loud burst. There is no need to reproduce it. For text or layout issues, use the [translation template](https://github.com/Chifuyu624/Phonograph/issues/new?template=translation.md).
+[Open an issue](https://github.com/Chifuyu624/Phonograph/issues/new/choose) in your own language. For playback problems include the app version, Windows version, output mode, device, driver, track format and steps leading to the problem. Stop playback if you hear a loud burst. There is no need to reproduce it. For text or layout issues, use the [translation template](https://github.com/Chifuyu624/Phonograph/issues/new?template=translation.md).
 
 Service operators can include the service name, timestamp with time zone, client version and status code. For rights or attribution inquiries, provide a public link or record ID and the requested action. Ask for a private contact channel before sharing sensitive information.
 
