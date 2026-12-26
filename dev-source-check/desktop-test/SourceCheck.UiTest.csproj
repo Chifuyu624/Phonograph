@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Phonograph.SourceCheck.Desktop</AssemblyName>
+    <StartupObject>Phonograph.SourceCheck.Desktop.Harness</StartupObject>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PhonographFramework>net10.0</PhonographFramework>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>../../src/Phonograph.App/Phonograph.ico</ApplicationIcon>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Phonograph.SourceCheck.Desktop/Window.cs" Link="Window.cs" />
+    <Compile Include="../../src/Phonograph.SourceCheck.Desktop/Appearance.cs" Link="Appearance.cs" />
+    <Compile Include="../../src/Shared/WindowPalette.cs" Link="WindowPalette.cs" />
+    <EmbeddedResource Include="../../src/Phonograph.App/wwwroot/theme/*.json" LogicalName="Theme.%(Filename)%(Extension)" />
+    <ProjectReference Include="../../src/Phonograph.SourceCheck/Phonograph.SourceCheck.csproj" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>音源分析 · Phonograph</title>
+<style>
+:root {
+  color-scheme:light; --bg:#fff; --rail:#f7f7fa; --field:#ededf2; --active:#fee9ee; --hover:#00000009;
+  --text:#1e1e24; --dim:#63636f; --line:#e4e4e9; --accent:#cf2246; --curve:#eb365c; --second:#117cba;
+  --review:#a34c06; --clear:#0a775e; --error:#bb3333; --uncertain:#66539c;
+  font:14px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif; font-variant-numeric:tabular-nums;
+}
+:root.dark {
+  color-scheme:dark; --bg:#19191d; --rail:#212126; --field:#2e2e35; --active:#492732; --hover:#ffffff0c;
+  --text:#f6f6f8; --dim:#b4b4bf; --line:#35353e; --accent:#ff6b85; --curve:#ff6481; --second:#64c8fd;
+  --review:#ffc372; --clear:#6ed9b2; --error:#ff8f89; --uncertain:#c4aff9;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body,h1,h2,h3,p,ul,figure {margin:0}
+body {background:var(--bg);color:var(--text);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.has-wallpaper {isolation:isolate}
+body.has-wallpaper::before {content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:var(--wall) center/cover no-repeat;opacity:calc(var(--wall-strength) * .26)}
+body.has-wallpaper aside {background:color-mix(in srgb,var(--rail) 32%,transparent)}
+body.has-wallpaper .reading {background:color-mix(in srgb,var(--rail) 82%,transparent)}
+body.has-wallpaper canvas {background:color-mix(in srgb,var(--bg) 70%,transparent)}
+#theme[aria-pressed=true] {color:var(--accent);background:var(--active)}
+button,select,input {font:inherit;color:inherit;cursor:pointer;border:none;border-radius:8px;background:var(--field);min-height:33px;min-width:0;padding:6px 11px;font-size:13px}
+button,select {white-space:nowrap}
+button {display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent}
+button:enabled:hover {background:var(--hover)}
+button:disabled {opacity:.5;cursor:default}
+button:active:enabled {opacity:.75}
+button.primary {background:var(--accent);color:var(--bg);font-weight:600}
+button.primary:enabled:hover {background:var(--accent);filter:brightness(.93)}
+input {cursor:text}
+input::placeholder {color:var(--dim)}
+option {background:var(--bg);color:var(--text)}
+:focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+svg {width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.inline,.bar,header,nav {display:flex;align-items:center;gap:10px}
+.bar {justify-content:space-between;flex-wrap:wrap}
+.muted,small,time {color:var(--dim);font-size:12px}
+.wrap {overflow-wrap:anywhere;white-space:normal}
+.flex {min-width:0;flex:1}
+.truncate {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+header {padding:14px 23px;border-bottom:1px solid var(--line);gap:6px}
+.logo {display:grid;place-items:center;width:30px;height:30px;background:linear-gradient(145deg,#ff637a,#eb1940);border-radius:9px;color:white}
+.logo svg {width:21px;height:21px;stroke-width:2.5}
+.brand {font:650 19px "Segoe UI",sans-serif;letter-spacing:-.55px;margin:0 8px 0 4px}
+h1 {font-size:17px;font-weight:600;border-left:1px solid var(--line);padding-left:15px;line-height:1.25}
+header time {text-align:right;margin-right:8px}
+header button {padding:6px;color:var(--dim)}
+#csv {border:1px solid var(--line);color:var(--text);padding:6px 11px}
+#hostActions button,#align {font-size:12px;white-space:nowrap;padding:5px 8px;min-height:29px}
+#hostActions {gap:2px}
+#hostActions button:first-child,#align {color:var(--accent);background:var(--active)}
+#matchTitle {font-weight:650;font-size:15px;margin:12px 0 6px}
+#matchInfo table {border-collapse:collapse;font-size:12px;margin:10px 0;width:100%;text-align:right}
+#matchInfo td,#matchInfo th {padding:5px 4px;border-bottom:1px solid var(--line)}
+#matchInfo :is(td,th):first-child{text-align:left}
+#matchInfo p {margin:6px 0}
+@media(max-width:1120px){header:has(#hostActions:not([hidden])) time{visibility:hidden;width:0;margin:0}}
+@media(max-width:900px){header:has(#hostActions:not([hidden])) .brand {display:none} header:has(#hostActions:not([hidden])) h1{padding:0;border:none} header:has(#hostActions:not([hidden])) #csv span{display:none}}
+nav {padding:9px 19px;border-bottom:1px solid var(--line);overflow-x:auto;gap:4px;flex:none;scrollbar-width:thin}
+nav button {color:var(--dim);min-height:36px;gap:9px}
+nav b {font-size:16px;color:var(--text)}
+nav button[aria-pressed=true],#ranges button[aria-pressed=true] {background:var(--active);color:var(--accent);font-weight:600}
+nav button[aria-pressed=true] b {color:var(--accent)}
+main {position:relative;display:grid;grid-template-columns:clamp(316px,28%,416px) minmax(0,1fr);flex:1;min-height:0}
+aside {background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.controls {padding:16px 17px 5px}
+.find {position:relative;display:block}
+.find input {width:100%;padding-left:34px}
+.find svg {position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--dim)}
+.sorts {margin:10px 0 4px;gap:8px}
+.sorts select {flex:1;padding:5px 6px;max-width:53%;text-overflow:ellipsis}
+.results {padding-top:5px}
+.results button,#reset,.action {color:var(--accent);padding:3px 4px;min-height:26px;font-size:12px}
+#list,article {overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#list {padding:3px 9px 6px;flex:1;min-height:0}
+.row {width:100%;min-height:63px;text-align:left;gap:10px;padding:9px 10px;position:relative;white-space:normal}
+.row strong {font-size:14px;font-weight:550}
+.row small {display:block;margin-top:3px;font-size:12px}
+.row .tail {text-align:right;font-size:11px;color:var(--dim)}
+.row .flag {margin-top:3px;display:block;font-size:11px}
+.row[aria-current=true] {background:var(--active)}
+.row[aria-current=true] strong {color:var(--accent)}
+.row:hover:not([aria-current=true]) {background:var(--hover)}
+.row+.row:not([aria-current=true]):before {position:absolute;content:"";inset:0 10px auto;height:1px;background:var(--line)}
+.row[aria-current=true]+.row:before {display:none}
+.flag {color:var(--dim)}
+.review {color:var(--review)}
+.clear {color:var(--clear)}
+.uncertain {color:var(--uncertain)}
+.error {color:var(--error)}
+.pager {padding:6px 14px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px}
+#page {width:105px;background:transparent;text-align:center;font-size:12px}
+.empty {padding:60px 20px;text-align:center;color:var(--dim)}
+article {min-width:0;padding:23px clamp(20px,3vw,52px) 35px}
+.sheet {max-width:1290px;margin:auto}
+.heading {display:flex;align-items:flex-start;gap:15px}
+.heading h2 {font-size:clamp(21px,2vw,29px);font-weight:680;letter-spacing:-.45px;line-height:1.3;overflow-wrap:anywhere}
+#by {color:var(--dim);margin-top:5px;font-size:13px}
+#spec {font-size:13px;margin-top:8px}
+#status {display:inline-block;flex:none;background:color-mix(in srgb,currentColor 10%,transparent);border-radius:8px;font-size:13px;font-weight:600;padding:5px 10px;margin-top:3px}
+.reading {margin:16px 0 21px;padding:12px 16px;border-radius:12px;background:var(--rail)}
+#summary {font-weight:600;font-size:15px}
+details {margin-top:6px}
+summary {cursor:pointer;font-size:13px;color:var(--dim)}
+summary:hover {color:var(--accent)}
+#notes {padding:5px 0 2px 17px;font-size:13px}
+#notes li {margin:3px 0;overflow-wrap:anywhere}
+#file {margin-top:5px}
+h3 {font-size:16px;line-height:1.35}
+.chartHead {gap:7px}
+#ranges {gap:2px;flex-wrap:wrap}
+#ranges button {padding:4px 9px;min-height:28px;font-size:12px;color:var(--dim)}
+.legend {display:flex;align-items:center;gap:7px;font-size:12px;flex-wrap:wrap;margin-top:8px}
+#compare {flex:1;max-width:320px;min-width:110px;text-overflow:ellipsis;padding:4px 7px;font-size:12px;min-height:28px}
+#remove {padding:2px;min-height:24px}
+.key {display:block;width:17px;height:3px;background:var(--curve);border-radius:2px}
+.key.b {background:var(--second);margin-left:6px}
+#pair {padding-top:5px}
+.chart {position:relative;user-select:none}
+canvas {display:block;width:100%;touch-action:pan-y;cursor:crosshair;border-radius:4px}
+#spectrum {height:clamp(218px,29vh,345px)}
+#heat {height:clamp(155px,20vh,270px)}
+.tip {position:absolute;pointer-events:none;z-index:1;border-radius:8px;padding:7px 10px;box-shadow:0 2px 12px #0002;border:1px solid var(--line);background:var(--bg);font-size:12px;white-space:pre-line}
+.guide {gap:6px;margin-top:2px;color:var(--dim);font-size:12px}
+#guide {display:flex;align-items:center;gap:6px}
+#refs {accent-color:var(--accent);padding:0;min-height:0;margin:0}
+.heatHead {border-top:1px solid var(--line);margin:16px 0 0;padding-top:16px;gap:7px}
+#ramp {width:88px;height:8px;display:block;border-radius:4px}
+.caption {font-size:12px;color:var(--dim);margin-top:6px}
+.foot {border-top:1px solid var(--line);margin-top:20px;padding:13px 0;color:var(--dim);font-size:12px;line-height:1.8}
+dialog {background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(91vw,480px);padding:18px 22px;box-shadow:0 14px 40px #0002}
+dialog::backdrop {background:#0006;backdrop-filter:blur(4px)}
+dialog h2 {font-size:20px}
+dialog h3 {font-size:14px;margin:17px 0 4px}
+dialog p {color:var(--dim);font-size:13px;line-height:1.8}
+#open,#close {display:none}
+@media(max-width:950px){
+  .brand {font-size:17px}
+  article {padding:19px}
+  nav {padding:7px 10px}
+  nav button {padding:4px 9px}
+  header {padding:11px 17px}
+  #ranges button {padding:4px 6px}
+}
+@media(max-width:780px){
+  main {display:flex}
+  article {width:100%;padding:16px}
+  aside {display:none}
+  main.browsing aside {display:flex;width:100%;border:none}
+  main.browsing article,header time,.brand {display:none}
+  #open,#close {display:inline-flex;color:var(--accent)}
+  header h1 {padding:0 3px;border:0;font-size:16px;flex:1}
+  header {padding:9px 12px;gap:3px}
+  .heading {gap:8px}
+  .logo {width:26px;height:26px}
+  .logo svg {width:19px;height:19px}
+  #csv span,#open svg {display:none}
+  #csv {padding:6px;border:0}
+  nav {padding:5px 8px}
+  nav b {font-size:14px}
+  .controls {padding:10px 13px 4px}
+  .sorts {margin-top:6px}
+  .heatHead .inline {gap:5px}
+  .reading {margin:12px 0 16px;padding:11px 13px}
+}
+@media(max-width:490px){
+  #compare {max-width:calc(100% - 123px)}
+  #ranges {width:100%;justify-content:space-between}
+  .guide span {display:none}
+  #status {font-size:12px;padding:4px 7px}
+  #ramp {width:55px}
+  article {padding:15px 12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 2v20m4.5-15v10M21 9v6"/></svg></div>
+  <div class="brand">Phonograph</div><h1>音源分析</h1>
+  <time id="date" class="flex"></time>
+  <div class="inline" id="hostActions" hidden>
+    <button id="choose">选择文件</button><button id="libraryLoad">分析全库</button><button id="refresh">重新分析</button><button id="save">保存报告</button>
+  </div>
+  <button id="open" aria-controls="library" aria-expanded="false">曲目</button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><svg viewBox="0 0 24 24"><path d="M21 13a9 9 0 1 1-10-10 7.5 7.5 0 0 0 10 10Z"/></svg></button>
+  <button id="help" title="怎样读报告" aria-label="怎样读报告"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.25 9a2.75 2.75 0 1 1 4.25 2.3Q12 12.3 12 14m0 2.7v.1"/></svg></button>
+  <button id="csv" aria-label="导出当前筛选结果"><svg viewBox="0 0 24 24"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M12 3v12m-5-5 5 5 5-5"/></svg><span>导出 CSV</span></button>
+</header>
+<nav aria-label="按结果筛选" id="filters"></nav>
+<main>
+  <aside id="library" aria-label="曲目">
+    <div class="controls">
+      <label class="find"><svg viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg>
+        <input type="search" id="search" placeholder="搜索歌曲、艺术家、专辑或文件名" aria-label="搜索歌曲、艺术家、专辑或文件名" autocomplete="off"></label>
+      <div class="inline sorts">
+        <select id="kind" aria-label="格式与特征"></select>
+        <select id="sort" aria-label="排序"><option value="priority">复核优先</option><option value="title">歌曲名称</option><option value="artist">艺术家</option><option value="album">专辑</option><option value="rate">采样率从高到低</option><option value="cutoff">边界从低到高</option><option value="original">原始顺序</option></select>
+      </div>
+      <div class="bar results"><span id="count" role="status" class="muted"></span><div class="inline"><button id="reset">重置筛选</button><button id="close">返回详情</button></div></div>
+    </div>
+    <div id="list"></div>
+    <div class="pager"><button id="prev">上一页</button><select id="page" aria-label="跳转到页"></select><button id="next">下一页</button></div>
+  </aside>
+  <article tabindex="-1" aria-label="曲目详情">
+    <div id="noData" class="empty" hidden><p id="emptyText"></p><button class="action" id="back">显示全部曲目</button></div>
+    <div class="sheet" hidden>
+      <div class="heading"><div class="flex"><h2 id="title"></h2><p class="wrap" id="by"></p></div><strong id="status"></strong></div>
+      <p id="spec" class="wrap"></p>
+      <section class="reading">
+        <p class="wrap" id="summary"></p>
+        <details id="basis"><summary id="clues">检测依据</summary><ul id="notes"></ul><p class="muted wrap" id="file"></p></details>
+      </section>
+      <div id="graphs">
+        <div class="bar chartHead">
+          <h3>平均频谱</h3>
+          <div id="ranges" class="inline"><button id="focus">0–45 kHz</button><button id="edge">20–25 kHz</button><button id="full">全部频段</button><button id="undo" aria-label="撤销一次缩放">撤销缩放</button></div>
+        </div>
+        <div class="legend">
+          <span class="key"></span>当前曲目<span class="key b" hidden></span>
+          <select id="compare" aria-label="选择要叠加对比的另一首曲目"></select>
+          <button id="align" hidden>波形对齐</button>
+          <button id="remove" hidden title="取消对比" aria-label="取消对比"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <p class="muted wrap" id="pair" hidden></p>
+        <figure class="chart">
+          <canvas id="spectrum" tabindex="0" aria-label="平均频谱，横轴为频率。左右键查看各频带，拖动选择范围放大，双击查看全频段"></canvas>
+          <div class="tip" hidden></div>
+        </figure>
+        <div class="bar guide">
+          <label id="guide"><input id="refs" type="checkbox" checked>参考线</label>
+          <span>拖动放大 · 双击还原 · 左右键查看频带</span>
+        </div>
+        <div class="bar heatHead">
+          <h3>分段频谱</h3>
+          <div class="inline muted"><span id="low"></span><span id="ramp"></span><span id="high"></span></div>
+        </div>
+        <figure class="chart">
+          <canvas id="heat" tabindex="0" aria-label="当前曲目的分段频谱。每列对应一个抽样时刻，上下键切换频率，左右键切换片段"></canvas>
+          <div class="tip" hidden></div>
+        </figure>
+        <p id="sampling" class="caption"></p>
+      </div>
+      <footer class="foot"><p id="limit"></p><p id="source"></p></footer>
+    </div>
+  </article>
+</main>
+<dialog id="info" aria-labelledby="helpTitle">
+  <div class="bar"><h2 id="helpTitle">怎样读报告</h2><button id="dismiss" class="action">关闭</button></div>
+  <h3>先看检测依据</h3>
+  <p>「需复核」提示值得进一步查看的特征。母带滤波和制作流程也会留下频谱边界。「证据不足」表示暂时无法判断。「未见明显异常」不保证音源的录制规格。</p>
+  <h3>曲线与热图</h3>
+  <p>平均频谱的横轴是频率，纵轴是每频带的电平。分段频谱每列代表一个取样时刻，纵轴与上图使用相同频率范围。越亮代表该频带的能量越强。可用指针或方向键查看读数。</p>
+  <h3>对比不同版本</h3>
+  <p>曲线只叠加各自的平均频谱，未对齐音乐段落和响度。可对照频谱形状与边界位置，不宜用曲线高低判断哪个版本音质更好。DSD 的超声段可能含有大量噪声整形能量。</p>
+  <h3>数据留在本机</h3>
+  <p>CSV 只导出当前筛选的曲目和检测结果。报告与表格包含曲名、专辑、文件名等个人曲库信息，分享前请检查。</p>
+  <p class="caption" id="version"></p>
+</dialog>
+<dialog id="matchInfo" aria-labelledby="matchHead">
+  <div class="bar"><h2 id="matchHead">波形对齐</h2><button class="action" id="matchClose">关闭</button></div>
+  <div id="matchTitle"></div><div id="matchContent" class="wrap"></div>
+</dialog>
+<noscript>请在允许本地脚本的浏览器中查看交互报告。</noscript>
+<script>/*__LOCALE__*/</script>
+<script id="report-data" type="application/json">__REPORT_JSON__</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const one = s => document.querySelector(s);
+const control = (id,action) => $(id).addEventListener('click',action);
+const make = (tag,text,style) => {
+  const node=document.createElement(tag);
+  node.textContent=text;
+  if(style)node.className=style;
+  return node;
+};
+const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
+const khz = n => +(n/1000).toFixed(3);
+const stamp = s => Math.floor((s||0)/60)+':'+String(Math.floor((s||0)%60)).padStart(2,'0');
+const fileName = t => String(t.file||'').split(/[\\/]/).pop();
+const title = t => t.title||fileName(t)||tr("未命名");
+const dsd = t => /^DSD|^DSF/i.test(t.format)||t.bits===1;
+const fmt = t => dsd(t)&&t.rate>0?'DSD'+(t.rate/44100):t.format||'';
+const spec = t => [fmt(t), t.rate>0?(dsd(t)?t.rate/1e6+' MHz':khz(t.rate)+' kHz'):'',
+                  !dsd(t)&&t.bits>0?t.bits+' bit':'',t.channels>0?t.channels+(" "+tr("声道")):'',
+                  t.duration>0?stamp(t.duration):''].filter(Boolean).join('  ·  ');
+const valid = t => t.binHz>0 && t.spectrum?.length>1;
+const topHz = t => (t.spectrum.length-1)*t.binHz;
+const cases = {review:tr("需复核"),uncertain:tr("证据不足"),clear:tr("未见明显异常"),skip:tr("未检测"),error:tr("无法读取")};
+const nameOf = t => cases[t.status]||tr("未检测");
+const normalize = x => String(x??'').normalize('NFKC').toLocaleLowerCase().trim();
+const order = (a,b) => String(a||'').localeCompare(String(b||''),document.documentElement.lang,{numeric:true});
+const small = matchMedia('(max-width:780px)');
+const pageSize = 40;
+let report;
+try { report=JSON.parse($('report-data').textContent) } catch { report={} }
+const tracks = Array.isArray(report.tracks)?report.tracks:[];
+const host = location.origin==='https://sourcecheck.phonograph.local' && window.chrome?.webview;
+const savedPairs=new Map();
+for(const p of report.pairs||[]) {
+  savedPairs.set(p.a,p);
+  savedPairs.set(p.b,p);
+}
+control('matchClose',()=>$('matchInfo').close());
+control('align',()=>{
+  if(!alternate||!selected)return;
+  const p=savedPairs.get(selected.i);
+  if(p&&p===savedPairs.get(alternate.i)){
+    showMatch(p.info);
+    $('matchInfo').showModal();
+    return;
+  }
+  if(!host)return;
+  $('matchContent').replaceChildren(make('p',(tr("甲 ·")+" ")+title(selected.t)),make('p',(tr("乙 ·")+" ")+title(alternate.t)));
+  $('matchTitle').textContent=tr("正在匹配相同的片段…");
+  $('matchInfo').showModal();
+  for(const b of document.querySelectorAll('#hostActions button,#align'))b.disabled=true;
+  host.postMessage({action:'align',a:selected.i,b:alternate.i});
+});
+if(host){
+  $('hostActions').hidden=false;
+  for(const [id,action] of Object.entries({choose:'choose',libraryLoad:'library',save:'save',refresh:'refresh'}))
+    control(id,()=>host.postMessage({action}));
+  $('save').disabled=$('refresh').disabled=!tracks.length;
+  host.addEventListener('message',e=>{
+    if(e.data?.appearance){applyAppearance(e.data.appearance);return}
+    for(const b of document.querySelectorAll('#hostActions button,#align'))b.disabled=false;
+    showMatch(e.data);
+  });
+}
+function showMatch(info){
+    const view=$('matchContent');
+    $('matchTitle').textContent=info.结论;
+    view.replaceChildren(make('p',(tr("甲 ·")+" ")+info.文件甲),make('p',(tr("乙 ·")+" ")+info.文件乙));
+    if(!info.文件甲){view.replaceChildren();return}
+    if(info.有效片段数>=3){
+      view.append(make('p',(tr("乙相对甲")+"　")+info.偏移中位数毫秒+' ms　·　'+info.电平差中位数dB+' dB'));
+      const table=make('table');
+      const row=make('tr');table.append(row);
+      for(const col of [tr("甲起点"),tr("偏移 ms"),tr("相关系数"),tr("残差 dB")])row.append(make('th',col));
+      for(const x of info.已对齐片段){
+        const line=make('tr');table.append(line);
+        for(const v of [stamp(x.甲起点秒),x.偏移毫秒,x.相关系数,x.残差dB])line.append(make('td',v));
+      }
+      view.append(table);
+    }
+    view.append(make('p',(tr("有效片段")+" ")+info.有效片段数+' / '+info.检查片段数+'。'+info.方法),make('p',info.说明),make('p',info.限制));
+}
+const all = tracks.map((t,i)=>({
+  i,t, key:normalize([title(t),t.artist,t.album,fileName(t),fmt(t)].join(' ')),
+  rank:['review','uncertain','error','clear','skip'].indexOf(t.status)*2+(dsd(t)?0:1)
+}));
+let filtered=[],page=0,filter='all',selected=null,alternate=null;
+const generated = new Date(report.created);
+$('date').textContent = isNaN(+generated)?report.created||'':generated.toLocaleString(document.documentElement.lang,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+$('source').textContent = ['Phonograph',report.version,$('date').textContent].filter(Boolean).join('   ·   ');
+$('version').textContent=$('source').textContent;
+document.documentElement.classList.toggle('dark',matchMedia('(prefers-color-scheme:dark)').matches);
+function applyAppearance({colors,dark,temporary,wall,strength}){
+  const root=document.documentElement,body=document.body,button=$('theme');
+  root.classList.toggle('dark',dark);
+  for(const [key,value] of Object.entries(colors))root.style.setProperty('--'+key,value);
+  root.style.setProperty('--active','color-mix(in srgb,var(--accent) '+(dark?18:11)+'%,var(--bg))');
+  body.classList.toggle('has-wallpaper',!!wall);
+  if(wall)body.style.setProperty('--wall','url("'+wall+'")');
+  else body.style.removeProperty('--wall');
+  body.style.setProperty('--wall-strength',strength);
+  button.title=temporary?tr("恢复跟随播放器"):tr("临时切换深浅色");
+  button.setAttribute('aria-label',button.title);
+  button.setAttribute('aria-pressed',String(temporary));
+  draw();
+}
+control('theme',()=>{
+  if(host){host.postMessage({action:'theme'});return}
+  document.documentElement.classList.toggle('dark');draw();
+});
+control('help',()=>$('info').showModal());
+control('dismiss',()=>$('info').close());
+function browse(active){
+  active=small.matches && active;
+  one('main').classList.toggle('browsing',active);
+  $('open').setAttribute('aria-expanded',active);
+  $('open').textContent=active?tr("详情"):tr("曲目");
+}
+control('open',()=>browse(!one('main').classList.contains('browsing')));
+control('close',()=>browse(false));
+small.addEventListener('change',()=>browse(false));
+document.addEventListener('keydown',e=>{
+  if($('info').open||$('matchInfo').open)return;
+  if(e.key==='Escape')browse(false);
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){
+    e.preventDefault();browse(true);$('search').focus();$('search').select();
+  }
+});
+for(const [key,name] of Object.entries({all:tr("全部"),...cases})){
+  const count=key==='all'?tracks.length:tracks.filter(t=>t.status===key).length;
+  if(!count&&key!=='all')continue;
+  const b=make('button',name);
+  b.dataset.key=key;
+  b.append(make('b',count));
+  b.onclick=()=>{ filter=key;apply();browse(true) };
+  $('filters').append(b);
+}
+const kinds = [
+  [tr("全部格式"),()=>true], ['DSD',dsd], [tr("低位恒零"),t=>t.padding>0],
+  [tr("频谱有边界"),t=>t.cutoff>0], [tr("有频谱"),valid]
+];
+const pairedTracks=new Set([...savedPairs.keys()].map(i=>tracks[i]));
+if(pairedTracks.size)kinds.push([tr("同曲对照"),t=>pairedTracks.has(t)]);
+for(const f of Array.from(new Set(tracks.map(fmt))).filter(Boolean).sort(order))
+  if(f!=='DSD')kinds.push([f,t=>fmt(t)===f]);
+kinds.forEach(([name,match],idx)=>{
+  const count=tracks.filter(match).length;
+  if(!idx || count)$('kind').add(new Option(name+(idx?'  '+count:''),idx));
+});
+const byName = (a,b)=>order(title(a.t),title(b.t))||order(a.t.artist,b.t.artist)||a.i-b.i;
+const sorts = {
+  priority:(a,b)=>a.rank-b.rank||byName(a,b), title:byName,
+  artist:(a,b)=>order(a.t.artist,b.t.artist)||byName(a,b),
+  album:(a,b)=>order(a.t.album,b.t.album)||byName(a,b),
+  rate:(a,b)=>(b.t.rate||0)-(a.t.rate||0)||byName(a,b),
+  cutoff:(a,b)=>(a.t.cutoff||Infinity)-(b.t.cutoff||Infinity)||byName(a,b),
+  original:(a,b)=>a.i-b.i
+};
+function apply(){
+  const words=normalize($('search').value).split(/\s+/);
+  const match=kinds[+$('kind').value][1];
+  filtered=all.filter(x=>(filter==='all'||x.t.status===filter)&&match(x.t)&&words.every(w=>x.key.includes(w)))
+    .sort(sorts[$('sort').value]);
+  for(const b of $('filters').children)b.setAttribute('aria-pressed',b.dataset.key===filter);
+  const n=filtered.length;
+  $('count').textContent=n===tracks.length?(tr("共")+" ")+n+(" "+tr("首")):n+' / '+tracks.length+(" "+tr("首"));
+  $('csv').disabled=!n;
+  $('csv').title=(tr("导出当前筛选的")+" ")+n+(" "+tr("首（含曲目信息）"));
+  $('reset').hidden=n===tracks.length && !words[0] && $('kind').value==='0' && filter==='all';
+  $('page').replaceChildren();
+  const pages=Math.ceil(n/pageSize);
+  for(let j=1;j<=pages;j++)$('page').add(new Option((tr("第")+" ")+j+' / '+pages+(" "+tr("页")),j-1));
+  one('.pager').hidden=pages<2;
+  showPage(0);
+}
+function reset(){
+  filter='all';$('kind').value='0';$('search').value='';apply();
+}
+$('search').oninput=$('kind').onchange=$('sort').onchange=apply;
+control('reset',reset);control('back',reset);
+control('prev',()=>showPage(page-1));control('next',()=>showPage(page+1));
+$('page').onchange=()=>showPage(+$('page').value);
+function showPage(n){
+  page=n;
+  $('page').value=n;
+  $('prev').disabled=!n;
+  $('next').disabled=(n+1)*pageSize>=filtered.length;
+  const list=$('list');
+  list.replaceChildren();list.scrollTop=0;
+  for(const x of filtered.slice(n*pageSize,(n+1)*pageSize)){
+    const t=x.t;
+    const row=make('button','','row');
+    row.dataset.id=x.i;
+    row.title=[title(t),t.artist,t.album,spec(t),t.summary,fileName(t)].filter(Boolean).join('\n');
+    const left=make('span','','flex');
+    left.append(make('strong',title(t),'truncate'),make('small',[t.artist,t.album].filter(Boolean).join(' · ')||fileName(t),'truncate'));
+    const tail=make('span',dsd(t)?fmt(t):(t.rate>0?khz(t.rate)+' kHz':fmt(t)),'tail');
+    tail.append(make('span',nameOf(t),'flag '+t.status));
+    row.append(left,tail);
+    row.onclick=()=>{browse(false);select(x)};
+    list.append(row);
+  }
+  if(!filtered.length)list.append(make('p',tracks.length?tr("没有匹配的歌曲"):tr("报告中没有曲目"),'empty'));
+  select(filtered[n*pageSize]);
+}
+const candidates = all.filter(x=>valid(x.t)).sort(byName);
+const options = new Map();
+$('compare').add(new Option(tr("叠加另一首的频谱…"),''));
+for(const x of candidates){
+  const t=x.t;
+  const label=[title(t),t.artist,fmt(t),!dsd(t)&&t.rate>0?khz(t.rate)+' kHz':'',t.album,fileName(t)].filter(Boolean).join(' · ');
+  const opt=new Option(label,x.i);
+  options.set(x.i,opt);$('compare').add(opt);
+}
+function select(x){
+  for(const row of $('list').children)row.setAttribute('aria-current',row.dataset.id===String(x?.i));
+  if(selected&&options.has(selected.i))options.get(selected.i).disabled=false;
+  selected=x;
+  $('noData').hidden=!!x;
+  one('.sheet').hidden=!x;
+  one('article').scrollTop=0;
+  if(!x){
+    $('emptyText').textContent=tracks.length?tr("没有匹配的歌曲"):tr("暂无可查看的分析结果");
+    $('back').hidden=!tracks.length;
+    return;
+  }
+  const t=x.t;
+  $('title').textContent=title(t);
+  $('by').textContent=[t.artist,t.album].filter(Boolean).join('   ·   ');
+  $('spec').textContent=spec(t);
+  $('status').textContent=nameOf(t);
+  $('status').className='flag '+t.status;
+  $('summary').textContent=t.summary||nameOf(t);
+  $('notes').replaceChildren(...(t.notes||[]).map(note=>make('li',note)));
+  $('file').textContent=fileName(t);
+  const facts=[];
+  if(t.padding>0)facts.push((tr("最低")+" ")+t.padding+(" "+tr("位恒零")));
+  if(t.cutoff>0)facts.push((tr("频谱边界约")+" ")+khz(t.cutoff)+' kHz');
+  $('clues').textContent=facts.length?facts.join('  ·  ')+("　"+tr("查看依据")):tr("检测依据与文件名");
+  $('basis').hidden=!$('notes').childElementCount&&!fileName(t)&&!facts.length;
+  $('basis').open=!valid(t);
+  $('graphs').hidden=!valid(t);
+  $('limit').textContent=dsd(t)?tr("DSD 的超声段能量可能来自噪声整形。仅凭频谱无法确认原生录制或母带来源。"):
+    tr("频谱边界也可能来自录音设备或后期滤波。结果仅供复核，无法据此确定原始录音规格。");
+  pointer=drag=null;
+  if(!valid(t))return;
+  options.get(x.i).disabled=true;
+  $('compare').disabled=candidates.length<2;
+  if(x===alternate)alternate=null;
+  if(savedPairs.size){
+    const p=savedPairs.get(x.i);
+    alternate=p?all[p.a===x.i?p.b:p.a]:null;
+  }
+  if(host&&tracks.length===2&&candidates.length===2)alternate=all[1-x.i];
+  $('compare').value=alternate?alternate.i:'';
+  pair();
+  const count=t.windows?.length||0;
+  $('sampling').textContent=count?(tr("仅显示当前曲目的")+" ")+count+(" "+tr("个取样片段，按时间顺序等宽排列。列间未连续检测。")):tr("没有分段频谱数据");
+  one('.heatHead').hidden=$('heat').parentNode.hidden=!count;
+  historyRanges=[];
+  range(0,Math.min(45000,topHz(t)));
+}
+function pair(){
+  const saved=alternate&&savedPairs.has(selected.i)&&savedPairs.get(selected.i)===savedPairs.get(alternate.i);
+  $('align').hidden=!alternate||(!host&&!saved);
+  $('align').textContent=saved?tr("查看对齐结果"):tr("波形对齐");
+  $('remove').hidden=one('.key.b').hidden=$('pair').hidden=!alternate;
+  if(alternate){
+    const t=alternate.t;
+    $('pair').textContent=[title(t),t.artist,spec(t),tr("仅对照谱形，未匹配响度")].filter(Boolean).join(' · ');
+  }
+}
+$('compare').onchange=()=>{
+  alternate=$('compare').value===''?null:all[+$('compare').value];
+  pair();draw();
+};
+control('remove',()=>{$('compare').value='';$('compare').onchange()});
+function csvField(value){
+  const s=String(value??'').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g,' ');
+  const safe=/^[\s\p{Cf}]*[+=@-]/u.test(s.normalize('NFKC'))?"'"+s:s;
+  return '"'+safe.replaceAll('"','""')+'"';
+}
+control('csv',()=>{
+  const rows=[[tr("歌曲"),tr("艺术家"),tr("专辑"),tr("文件名"),tr("格式"),tr("采样率 (Hz)"),tr("位深"),tr("声道"),tr("时长 (s)"),tr("结果"),tr("说明"),tr("最低恒零位数"),tr("频谱边界 (Hz)"),tr("取样数"),tr("依据")]];
+  for(const {t} of filtered)rows.push([title(t),t.artist,t.album,fileName(t),fmt(t),t.rate||'',t.bits||'',t.channels||'',
+    t.duration>0?+t.duration.toFixed(2):'',nameOf(t),t.summary,t.padding||'',t.cutoff||'',t.windows?.length||'',(t.notes||[]).join(' / ')]);
+  const csv='\ufeff'+rows.map(r=>r.map(csvField).join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=tr("Phonograph-音源分析-")+filtered.length+tr("首.csv");
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+});
+// The line chart uses a common frequency scale, never extends missing bins and
+// keeps each file's own dB values. Heatmap columns are individual sampled windows.
+let lo,hi,pointer=null,drag=null,historyRanges=[],axes={},frame=0;
+function range(a,b,push=false){
+  if(!valid(selected.t))return;
+  const max=topHz(selected.t);
+  if(push&&b>a&&(lo!==a||hi!==b)){
+    historyRanges.push([lo,hi]);
+    if(historyRanges.length>32)historyRanges.shift();
+  }
+  lo=a;hi=b;pointer=drag=null;
+  const edgeStart=Math.min(20000,Math.max(0,max-5000)),edgeEnd=Math.min(25000,max);
+  $('focus').hidden=max<=45000;
+  $('focus').setAttribute('aria-pressed',lo===0&&hi===45000);
+  $('edge').hidden=max<=20000;
+  $('edge').textContent=khz(edgeStart)+'–'+khz(edgeEnd)+' kHz';
+  $('edge').setAttribute('aria-pressed',lo===edgeStart&&hi===edgeEnd);
+  $('edge').onclick=()=>range(edgeStart,edgeEnd,true);
+  $('full').setAttribute('aria-pressed',lo===0&&hi===max);
+  $('undo').disabled=!historyRanges.length;
+  $('guide').title='16 / 20 / 22.05 / 24 / 44.1 / 48 kHz';
+  draw();
+}
+control('undo',()=>{if(historyRanges.length)range(...historyRanges.pop())});
+control('focus',()=>range(0,45000,true));
+control('full',()=>range(0,topHz(selected.t),true));
+$('refs').onchange=()=>draw();
+$('spectrum').ondblclick=()=>range(0,topHz(selected.t),true);
+const colors=['#15172e','#372d6c','#76489d','#c25285','#f67c68','#ffcd79','#fffad9'];
+$('ramp').style.background='linear-gradient(to right,'+colors.join(',')+')';
+const rgb=colors.map(s=>s.slice(1).match(/../g).map(v=>parseInt(v,16)));
+const palette=Array.from({length:256},(_,j)=>{
+  const p=j/255*(rgb.length-1),i=Math.min(Math.floor(p),rgb.length-2);
+  return 'rgb('+rgb[i].map((start,k)=>Math.round(start+(p-i)*(rgb[i+1][k]-start))).join(',')+')';
+});
+function draw(){
+  if(!frame)frame=requestAnimationFrame(paint);
+}
+function paint(){
+  frame=0;
+  for(const el of document.querySelectorAll('.tip'))el.hidden=true;
+  if(!selected||!valid(selected.t)||!$('spectrum').clientWidth)return;
+  const t=selected.t;
+  const style=getComputedStyle(document.documentElement);
+  const color=k=>style.getPropertyValue('--'+k).trim();
+  const dim=color('dim'),line=color('line'),accent=color('accent');
+  // Known reference frequencies and the estimated edge use distinct styles.
+  const refs=$('refs').checked?[16000,20000,22050,24000,44100,48000].filter(h=>h>=lo&&h<=hi):[];
+  const edge=t.cutoff>0&&t.cutoff>=lo&&t.cutoff<=hi?t.cutoff:0;
+  const levelMin=-180,levelMax=0;
+  const windows=t.windows||[];
+  const dbLabel=v=>Number.isFinite(v)?v+' dBFS':tr("无数据");
+  function refLabels(candidates,space,drawLabel){
+    const used=[];
+    for(const [h,p,c] of candidates){
+      if(used.every(x=>Math.abs(x-p)>=space)){used.push(p);drawLabel(h,p,c)}
+    }
+  }
+  for(const name of ['spectrum','heat']){
+    const heat=name==='heat';
+    if(heat&&!windows.length)continue;
+    const canvas=$(name);
+    const W=canvas.clientWidth,H=canvas.clientHeight,dpr=Math.min(3,devicePixelRatio||1);
+    if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){
+      canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+    }
+    const ctx=canvas.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    ctx.font='11px "Segoe UI", sans-serif';
+    ctx.textBaseline='middle';
+    const x0=48,x1=W-22,y0=heat?21:26,y1=H-26,w=x1-x0,h=y1-y0;
+    const atX=f=>x0+w*(f-lo)/(hi-lo);
+    const atY=v=>y1-h*(v-levelMin)/(levelMax-levelMin);
+    const heatY=f=>y1-h*(f-lo)/(hi-lo);
+    const toHz=pos=>lo+(hi-lo)*clamp(pos,0,1);
+    const segment=i=>x0+(i+.5)*w/windows.length;
+    axes[name]={x0,x1,y0,y1,w,h,toHz};
+    function text(s,x,y,align='center',c=dim){
+      ctx.fillStyle=c;ctx.textAlign=align;ctx.fillText(s,x,y);
+    }
+    function path(ax,ay,bx,by,c,dash=[]){
+      ctx.beginPath();ctx.setLineDash(dash);ctx.moveTo(ax,ay);ctx.lineTo(bx,by);
+      ctx.strokeStyle=c;ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
+    }
+    const p=pointer?.name===name?pointer:null;
+    let tipText='',tipX=0,tipY=0;
+    if(heat){
+      const floor=-150,ceiling=-30;
+      $('low').textContent='≤ '+floor;
+      $('high').textContent='≥ '+ceiling+' dBFS';
+      text('kHz',x0-9,y0-14,'right');
+      ctx.fillStyle=colors[0];ctx.fillRect(x0,y0,w,h);
+      const left=Math.max(0,Math.floor(lo/t.binHz)),right=Math.min(Math.ceil(hi/t.binHz),t.spectrum.length-1);
+      const col=w/windows.length;
+      // Preserve narrow peaks by displaying the strongest bin per pixel row.
+      for(let i=0;i<windows.length;i++){
+        const db=windows[i].db||[],sx=x0+i*col;
+        let row=-1,max=-Infinity;
+        for(let j=left;j<=right;j++){
+          const y=Math.round(clamp(heatY((j+.5)*t.binHz),y0,y1));
+          if(y!==row){row=y;max=-Infinity}
+          max=Math.max(max,db[j]??-Infinity);
+          const next=Math.round(clamp(heatY((j+1.5)*t.binHz),y0,y1));
+          if(y===next&&j!==right)continue;
+          const stop=Math.round(clamp(heatY((j-.5)*t.binHz),y0,y1));
+          ctx.fillStyle=palette[clamp(Math.round((max-floor)*255/(ceiling-floor)),0,255)];
+          ctx.fillRect(sx,y,col+.1,Math.max(1,stop-y));
+        }
+        if(i)path(sx,y0,sx,y1,'#ffffff24');
+        const step=Math.max(1,Math.ceil(50/col));
+        if(i%step===0)text(stamp(windows[i].time),segment(i),y1+14);
+      }
+      const marks=[[hi,y0,dim],[lo,y1,dim]];
+      if(edge)marks.unshift([edge,heatY(edge),accent]);
+      for(const f of refs)marks.push([f,heatY(f),dim]);
+      for(let i=1;i<5;i++){
+        const f=toHz(i/5);marks.push([f,heatY(f),dim]);
+      }
+      refLabels(marks,14,(f,y,c)=>{
+        text(khz(f),x0-7,y,'right',c);
+        if(f===edge)path(x0,y,x1,y,'#ffffff',[4,4]);
+        else if(refs.includes(f))path(x0,y,x1,y,'#ffffff69',[2,4]);
+      });
+      if(p){
+        const i=clamp(Math.floor((p.x-x0)/col),0,windows.length-1);
+        const j=Math.round(toHz((y1-p.y)/h)/t.binHz);
+        tipX=segment(i);tipY=heatY(j*t.binHz);
+        path(x0,tipY,x1,tipY,'#ffffffbb');path(tipX,y0,tipX,y1,'#ffffffbb');
+        tipText=(tr("第")+" ")+(i+1)+(" "+tr("段 ·")+" ")+stamp(windows[i].time)+'\n'+khz(j*t.binHz)+' kHz · '+dbLabel(windows[i].db?.[j]);
+      }
+    }else{
+      text(tr("dBFS / 频带"),0,10,'left');
+      text('kHz',x1+8,y1+15,'right');
+      for(let v=levelMin;v<=levelMax;v+=30){
+        const y=atY(v);text(v,x0-8,y,'right');path(x0,y,x1,y,line);
+      }
+      const goal=(hi-lo)/Math.max(1,Math.floor(w/68));
+      const step=[100,200,500,1000,2000,5000,10000,20000,50000,100000].find(n=>n>=goal)||100000;
+      for(let q=Math.ceil(lo/step)*step;q<=hi;q+=step){
+        const x=atX(q);path(x,y0,x,y1,line);
+        if(x<x1-32)text(khz(q),x,y1+15);
+      }
+      function curve(s,c,fill){
+        const start=Math.max(0,Math.floor(lo/s.binHz)),end=Math.min(s.spectrum.length-1,Math.ceil(hi/s.binHz));
+        if(end<=start)return;
+        ctx.save();ctx.beginPath();ctx.rect(x0,y0,w,h);ctx.clip();
+        ctx.beginPath();
+        for(let j=start;j<=end;j++){
+          const x=atX(j*s.binHz),y=atY(s.spectrum[j]);
+          if(j===start)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        }
+        ctx.strokeStyle=c;ctx.lineWidth=1.7;ctx.lineJoin='round';ctx.stroke();
+        if(fill){
+          ctx.lineTo(atX(end*s.binHz),y1);ctx.lineTo(atX(start*s.binHz),y1);ctx.closePath();
+          const g=ctx.createLinearGradient(0,y0,0,y1);
+          g.addColorStop(0,c+'40');g.addColorStop(1,c+'05');ctx.fillStyle=g;ctx.fill();
+        }
+        ctx.restore();
+      }
+      curve(t,color('curve'),true);
+      if(alternate)curve(alternate.t,color('second'),false);
+      const labels=[];
+      if(edge)labels.push([edge,atX(edge),accent]);
+      for(const f of refs){
+        const x=atX(f);
+        if(!edge||Math.abs(atX(edge)-x)>2)path(x,y0,x,y1,dim,[2,5]);
+        labels.push([f,x,dim]);
+      }
+      if(edge)path(atX(edge),y0,atX(edge),y1,accent,[5,3]);
+      refLabels(labels.filter(a=>a[1]>83),37,(f,x,c)=>text(khz(f),x,10,'center',c));
+      if(drag){
+        ctx.fillStyle=color('curve')+'30';ctx.fillRect(drag.x,y0,drag.end-drag.x,h);
+      }else if(p){
+        const f=toHz((p.x-x0)/w);
+        tipX=atX(f);tipY=clamp(p.y,y0,y1);
+        path(tipX,y0,tipX,y1,dim,[4,3]);
+        function reading(s,c){
+          if(f>topHz(s)+.001)return tr("无该频带");
+          const j=Math.round(f/s.binHz),v=s.spectrum[j];
+          ctx.fillStyle=c;ctx.beginPath();ctx.arc(atX(j*s.binHz),atY(clamp(v,levelMin,levelMax)),3.7,0,Math.PI*2);ctx.fill();
+          return khz(j*s.binHz)+' kHz  ·  '+dbLabel(v);
+        }
+        tipText=(tr("当前")+"　")+reading(t,color('curve'));
+        if(alternate)tipText+=("\n"+tr("对比")+"　")+reading(alternate.t,color('second'));
+      }
+    }
+    if(tipText){
+      const tip=canvas.nextElementSibling;
+      tip.textContent=tipText;tip.hidden=false;
+      const width=tip.offsetWidth,height=tip.offsetHeight;
+      tip.style.left=Math.max(0,tipX+width+15>W?tipX-width-12:tipX+12)+'px';
+      tip.style.top=clamp(tipY-height/2,0,H-height)+'px';
+    }
+  }
+}
+for(const name of ['spectrum','heat']){
+  const el=$(name);
+  function hover(e){
+    const a=axes[name];if(!a)return;
+    const b=el.getBoundingClientRect();
+    pointer={name,x:clamp(e.clientX-b.left,a.x0,a.x1),y:clamp(e.clientY-b.top,a.y0,a.y1)};
+    if(drag)drag.end=pointer.x;
+    draw();
+  }
+  el.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary||!axes[name])return;
+    hover(e);
+    if(name==='spectrum'){
+      drag={x:pointer.x,end:pointer.x};
+      el.setPointerCapture(e.pointerId);
+    }
+  };
+  el.onpointermove=hover;
+  el.onpointerup=e=>{
+    if(!drag||name!=='spectrum'||!e.isPrimary)return;
+    hover(e);
+    const {x,end}=drag;
+    drag=null;
+    const a=axes[name],bin=selected.t.binHz;
+    const hz=x=>Math.round(a.toHz((x-a.x0)/a.w)/bin)*bin;
+    if(Math.abs(end-x)>9&&Math.abs(hz(x)-hz(end))>=4*bin)
+      range(Math.min(hz(x),hz(end)),Math.max(hz(x),hz(end)),true);
+    draw();
+  };
+  el.onpointercancel=el.onblur=()=>{pointer=drag=null;draw()};
+  el.onpointerleave=e=>{if(!drag&&e.pointerType!=='touch'){pointer=null;draw()}};
+  el.onkeydown=e=>{
+    if(e.key==='Escape'){pointer=drag=null;draw();return}
+    const a=axes[name];if(!a||!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    if(!pointer||pointer.name!==name)pointer={name,x:a.x0,y:a.y0+a.h/2};
+    const t=selected.t,heat=name==='heat',step=t.binHz/(hi-lo);
+    const stride=e.shiftKey?10:1;
+    const dx=heat?a.w/t.windows.length:a.w*step*stride;
+    if(heat)pointer.x=a.x0+(Math.floor((pointer.x-a.x0)/dx)+.5)*dx;
+    if(e.key==='Home')pointer.x=a.x0;
+    if(e.key==='End')pointer.x=a.x1;
+    if(e.key==='ArrowLeft')pointer.x-=dx;
+    if(e.key==='ArrowRight')pointer.x+=dx;
+    if(e.key==='ArrowUp')pointer.y-=a.h*step*stride;
+    if(e.key==='ArrowDown')pointer.y+=a.h*step*stride;
+    pointer.x=clamp(pointer.x,a.x0,a.x1);pointer.y=clamp(pointer.y,a.y0,a.y1);draw();
+  };
+}
+new ResizeObserver(draw).observe($('spectrum'));
+new ResizeObserver(draw).observe($('heat'));
+apply();
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+.selection-bar,
+#list.selecting > header,
+#list.selecting > .hero,
+#list.selecting > h2,
+#list.selecting > .grid,
+#list.selecting .row .small,
+#list.selecting .row-play {display:none}
+
+/* The actions stay in reach even when selecting tracks far down the list. */
+#list.selecting .selection-bar {
+  position:sticky;
+  top:-13px;
+  z-index:1;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:16px;
+  min-height:85px;
+  padding:29px 8px 16px;
+  margin:0 -8px 19px;
+  border-bottom:1px solid var(--border);
+  background:color-mix(in srgb,var(--bg) 75%,transparent);
+  backdrop-filter:blur(16px);
+}
+#selectedCount {flex:1;min-width:max-content;font-weight:600;font-size:17px}
+.selection-bar button {flex:none}
+.selection-bar button:disabled {text-decoration:none}
+#list.selecting .row {cursor:pointer;scroll-margin-top:80px}
+#list.selecting .row.selected {background:color-mix(in srgb,var(--accent) 11%,transparent)}
+#list.selecting .row.selected:hover {background:color-mix(in srgb,var(--accent) 16%,transparent)}
+#list.selecting .row::after {left:90px}
+#list.selecting .song::before {
+  content:"";
+  flex:none;
+  width:16px;
+  height:16px;
+  border:1px solid var(--text-faint);
+  border-radius:50%;
+}
+#list.selecting .row:hover .song::before {border-color:var(--accent)}
+#list.selecting .selected .song::before {background:var(--accent);border-color:var(--accent)}
+#list.selecting .selected .song::after {
+  content:"";
+  position:absolute;
+  left:6px;
+  top:calc(50% - 6px);
+  width:4px;
+  height:8px;
+  border:solid var(--accent-text);
+  border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+}
+@media(max-width:850px) {
+  #list.selecting .selection-bar {gap:9px;flex-wrap:wrap}
+  .selection-bar .btn, #list:has(.selection-bar) header .btn {padding-inline:10px}
+  .selection-bar .btn svg, #list:has(.selection-bar) header .btn svg {display:none}
+  #selectedCount {font-size:15px}
+}
+@media(max-width:780px) {
+  #list.selecting .selection-bar {gap:7px;font-size:13px}
+  #list.selecting .selection-bar .btn {padding-inline:8px;font-size:13px}
+}

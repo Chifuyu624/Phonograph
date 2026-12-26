@@ -1,0 +1,21 @@
+{
+  "title": "白昼",
+  "bg": "#f4f6fa",
+  "bg-elev": "#ffffff",
+  "bg-elev-2": "#eef1f7",
+  "bg-hover": "#e7ebf4",
+  "bg-active": "#dde3ef",
+  "border": "#dde2ec",
+  "text": "#1a1f2b",
+  "text-dim": "#5b6478",
+  "text-faint": "#8b93a6",
+  "accent": "#2f6bff",
+  "accent-soft": "rgba(47, 107, 255, .12)",
+  "accent-text": "#ffffff",
+  "good": "#12a06a",
+  "warn": "#c47700",
+  "bad": "#d93a3a",
+  "radius": "10px",
+  "radius-sm": "7px",
+  "css": "html, body { color-scheme: light; }\n.content::-webkit-scrollbar-thumb { border-color: var(--bg); }"
+}

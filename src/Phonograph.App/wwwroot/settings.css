@@ -1,0 +1,88 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#sourceLicense summary {cursor:pointer;color:var(--accent);margin-top:10px}
+#sourceLicense pre {max-height:40vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;
+  color:var(--text);background:var(--bg);border-radius:9px;padding:16px;line-height:1.55;font-size:13px}
+/* The settings page shares the library scroll area, sidebar and player. */
+#prefs {max-width:970px;margin:auto;padding:0 clamp(22px,3.2vw,60px) 46px}
+#prefs header {margin:0;border:0;padding-bottom:7px}
+#prefTabs {display:flex;gap:clamp(18px,2.45vw,38px);border-bottom:1px solid var(--border)}
+#prefTabs button {position:relative;gap:7px;padding:13px 1px 14px;font-weight:500;color:var(--text-dim)}
+#prefTabs svg {width:17px;height:17px}
+#prefTabs button:hover {color:var(--text)}
+#prefTabs button[aria-selected=true] {color:var(--accent);font-weight:600}
+#prefTabs button[aria-selected=true]::after {content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px;background:currentColor}
+#prefs h2 {margin:25px 0 11px;font-size:17px;letter-spacing:0}
+#prefs h2>span {color:var(--text-dim);font-size:13px;font-weight:400}
+#prefs .pref-block {padding:16px 20px;border:1px solid var(--border);border-radius:14px;
+  background:color-mix(in srgb,var(--bg-elev) 86%,transparent)}
+.pref-line {display:flex;gap:14px;align-items:center}
+.pref-block .pref-icon {background:var(--accent-soft);color:var(--accent);width:38px;height:38px;
+  flex:none;border-radius:10px;display:grid;place-items:center}
+#prefs .motion-setting {font-size:14px;margin:0;padding:0}
+#prefs .motion-setting input {margin:0}
+#prefs :is(.motion-setting,.pref-tuning):not(:first-child) {margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+#prefs .muted,#prefs small,#prefs p {display:block;font-size:12px;color:var(--text-dim);margin-top:4px;line-height:1.6}
+#prefs .actions {gap:10px}
+#prefs .pref-block .btn:not(.primary) {background:color-mix(in srgb,var(--text) 7%,var(--bg-elev))}
+#roots {margin:0}
+#roots .actions {padding:0 0 11px;margin:0 0 11px;border-bottom:1px solid var(--border)}
+#roots:empty::before {display:block;content:attr(data-empty);color:var(--text-dim);margin-bottom:12px}
+#roots .small {color:var(--text-dim)}
+#roots .small:hover {background:var(--bg-active);color:var(--accent)}
+#lyricFolderSettings p {margin-top:9px}
+#lyricFolderPath:not([hidden])+#noLyricPath {display:none}
+#noLyricPath,#pluginList {color:var(--text-dim);overflow-wrap:anywhere}
+#prefs #analysisDetail {white-space:normal;overflow-wrap:anywhere}
+#prefs #analysisOption {margin-top:16px}
+#bgPath,#customCss {display:block;width:100%;color:var(--text);background:var(--bg);
+  margin:0 0 14px;border:1px solid var(--border);border-radius:9px;padding:10px 12px;outline-color:var(--accent)}
+#customCss {min-height:120px;resize:vertical;font:13px/1.6 Consolas,monospace}
+#prefs #bgOpacity {accent-color:var(--accent)}
+.segments {display:flex;gap:3px;padding:3px;background:var(--bg-elev-2);border-radius:10px}
+.segments button {min-width:0;flex:1;font-size:13px;border-radius:8px;padding:6px 4px;white-space:nowrap;color:var(--text-dim)}
+.segments button:hover {color:var(--text)}
+.segments [aria-pressed=true],.segments [aria-pressed=true]:hover {background:var(--bg);color:var(--accent);
+  box-shadow:0 1px 4px #0002;font-weight:600}
+.pref-line .segments {width:clamp(190px,23vw,260px)}
+#themeOptions {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(9px,1.5vw,20px)}
+#themeOptions button {position:relative;flex-direction:column;gap:9px;font-size:13px;color:var(--text-dim);border-radius:10px}
+#themeOptions button:is(:hover,[aria-pressed=true]) {color:var(--accent)}
+#themeOptions button[aria-pressed=true] {font-weight:600}
+.theme-sample {display:block;position:relative;width:100%;height:clamp(55px,6.5vw,90px);
+  border-radius:9px;border:1px solid #8883;overflow:hidden;
+  background:linear-gradient(to right,var(--side) 27%,var(--canvas) 27%)}
+.theme-sample::before,.theme-sample::after {content:"";position:absolute;left:34%;border-radius:3px}
+.theme-sample::before {top:17%;width:30%;height:8%;background:var(--ink);opacity:.78}
+.theme-sample::after {top:38%;width:58%;height:44%;background:linear-gradient(to right,
+  var(--tone) 30%,transparent 30% 35%,var(--tiles) 35% 65%,transparent 65% 70%,var(--tiles) 70%)}
+.theme-sample i {position:absolute;left:6%;top:18%;width:14%;height:9%;border-radius:2px;background:var(--tone);
+  box-shadow:0 10px var(--tiles),0 20px var(--tiles)}
+#themeOptions button:hover .theme-sample {border-color:var(--accent)}
+#themeOptions [aria-pressed=true] .theme-sample {outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:920px){
+  #prefTabs {justify-content:space-between;gap:6px}
+  #prefTabs button {font-size:13px;gap:5px}
+  #prefs .pref-block {padding:13px 14px}
+  .pref-line {gap:10px}
+}
+@media(max-width:735px){
+  #prefTabs svg {display:none}
+  .pref-tuning {flex-wrap:wrap}
+}
+@media(max-height:800px){
+  #prefs {padding-bottom:20px}
+  #prefs header {padding-top:22px;min-height:0}
+  #prefs h2 {margin:20px 0 9px}
+  #prefs .pref-block {padding-block:14px}
+}
+@media(max-height:580px){
+  #prefs {padding-bottom:12px}
+  #prefs header {padding-top:14px;min-height:0}
+  #prefs h1 {font-size:24px}
+  #prefTabs button {padding-block:8px}
+  #prefs h2 {font-size:15px;margin:12px 0 7px}
+  #prefs .pref-block {padding-block:10px}
+  #prefs #analysisOption,#prefs :is(.motion-setting,.pref-tuning):not(:first-child) {padding-top:8px;margin-top:8px}
+  #prefs #analysisProgress {margin-top:8px}
+  #prefs .muted,#prefs small {margin-top:2px;line-height:1.4}
+}

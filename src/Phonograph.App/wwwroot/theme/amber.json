@@ -1,0 +1,22 @@
+{
+  "title": "琥珀",
+  "_说明": "偏暖色的暗主题，用来演示「只改 JSON 就能换风格」",
+  "bg": "#14100b",
+  "bg-elev": "#1c1610",
+  "bg-elev-2": "#241d15",
+  "bg-hover": "#2e251b",
+  "bg-active": "#3a2f22",
+  "border": "#33291d",
+  "text": "#f2e8d9",
+  "text-dim": "#b7a68d",
+  "text-faint": "#7d7060",
+  "accent": "#e0a13c",
+  "accent-soft": "rgba(224, 161, 60, .16)",
+  "accent-text": "#1a1206",
+  "good": "#5fbf7a",
+  "warn": "#e0a13c",
+  "bad": "#e06a5a",
+  "radius": "14px",
+  "radius-sm": "9px",
+  "css": ".brand-mark { background: linear-gradient(140deg, #e0a13c, #b4632a); }\n.tbtn.primary { color: #1a1206; }"
+}

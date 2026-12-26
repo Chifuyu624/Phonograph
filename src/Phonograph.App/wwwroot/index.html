@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phonograph</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="selection.css">
+<link rel="stylesheet" href="ratings.css">
+<link rel="stylesheet" href="queue.css">
+<link rel="stylesheet" href="stage.css">
+<link rel="stylesheet" href="desktop.css">
+<link rel="stylesheet" href="tags.css">
+<link rel="stylesheet" href="artists.css">
+<link rel="stylesheet" href="smart.css">
+<link rel="stylesheet" href="analysis.css">
+<link rel="stylesheet" href="genre-review.css">
+<link rel="stylesheet" href="request.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="song-details.css">
+<link rel="stylesheet" href="online.css">
+<link rel="stylesheet" href="locale.css">
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar">
+    <button class="brand" data-view="home"><span data-icon="wave"></span>Phonograph</button>
+    <label class="search" data-icon="search"><input id="search" type="search" placeholder="搜索" aria-label="搜索资料库"></label>
+    <nav id="nav">
+      <button class="nav-item active" data-view="home" data-icon="home">首页</button>
+      <button class="nav-item" data-view="recent" data-icon="clock">最近播放</button>
+      <h3>资料库</h3>
+      <button class="nav-item" data-view="favorites" data-icon="heart">我的收藏</button>
+      <button class="nav-item" data-view="tracks" data-icon="note">歌曲</button>
+      <button class="nav-item" data-view="albums" data-icon="album">专辑</button>
+      <button class="nav-item" data-view="artists" data-icon="artist">艺术家</button>
+      <button class="nav-item" id="genreNav" data-view="genres" data-icon="genre" hidden>风格</button>
+      <h3>我的歌单<button title="新建歌单" id="btnCreate" data-icon="plus"></button></h3>
+      <div id="playlists"></div>
+    </nav>
+    <div class="sidebar-foot">
+      <button id="settings" class="nav-item" data-icon="settings">设置<span id="trackCount"></span></button>
+      <button id="miniOpen" title="迷你播放器 · Ctrl + M" data-icon="mini"></button>
+    </div>
+  </aside>
+  <main class="main content" id="content" tabindex="-1">
+    <div id="list"></div>
+    <section id="prefs" aria-labelledby="prefsTitle" hidden>
+      <header>
+        <button id="prefsBack" class="small" data-icon="back" aria-label="返回" title="返回 · Esc"></button>
+        <h1 id="prefsTitle">设置</h1>
+      </header>
+      <nav id="prefTabs" role="tablist" aria-label="设置分类">
+        <button id="tabLibrary" role="tab" aria-controls="prefLibrary" data-icon="note">资料库</button>
+        <button id="tabPlayback" role="tab" aria-controls="prefPlayback" data-icon="volume">播放</button>
+        <button id="tabListening" role="tab" aria-controls="prefListening" data-icon="wave">听感</button>
+        <button id="tabAppearance" role="tab" aria-controls="prefAppearance" data-icon="photo">外观</button>
+        <button id="tabAdvanced" role="tab" aria-controls="prefAdvanced" data-icon="adjust">高级</button>
+      </nav>
+      <section id="prefLibrary" role="tabpanel" aria-labelledby="tabLibrary">
+        <h2>音乐文件夹<span id="prefCount"></span></h2>
+        <div class="pref-block">
+          <div id="roots"></div>
+          <div class="actions">
+            <button id="addRoot" class="btn primary" data-icon="plus">添加文件夹</button>
+            <button id="btnScan" class="btn" data-icon="refresh">重新扫描</button>
+            <button id="librarySourceCheck" class="btn" data-icon="wave" title="在独立窗口中分析整个资料库" hidden>音源分析</button>
+          </div>
+        </div>
+        <h2>本地歌词</h2>
+        <div id="lyricFolderSettings" class="pref-block">
+          <div class="pref-line">
+            <div class="flex"><span id="lyricFolderPath" hidden></span><span id="noLyricPath">未关联文件夹</span></div>
+            <button class="text" id="clearLyricFolder" hidden>取消关联</button>
+            <button class="btn" id="chooseLyricFolder">选择文件夹</button>
+          </div>
+          <p>缺少歌词时查找同名 LRC 文件，跳过曲库中重名的歌曲。</p>
+        </div>
+        <h2>在线匹配</h2>
+        <div class="pref-block">
+          <label class="motion-setting" for="autoLyrics">
+            <span>自动查找同步歌词<small>查看歌词时，若本地缺失，用歌名、艺术家和专辑查询 LRCLIB。</small></span>
+            <input type="checkbox" role="switch" id="autoLyrics">
+          </label>
+          <label class="motion-setting" for="autoCover">
+            <span>自动查找封面<small>播放时，若没有封面，用专辑名和艺术家查询 MusicBrainz 与 Cover Art Archive。</small></span>
+            <input type="checkbox" role="switch" id="autoCover">
+          </label>
+          <label class="motion-setting" for="lyricExport">
+            <span>允许手动导出歌词<small>在沉浸播放的歌词设置里，单独导出当前在线歌词。请确认有权保存。</small></span>
+            <input type="checkbox" role="switch" id="lyricExport">
+          </label>
+        </div>
+        <h2>侧边栏</h2>
+        <div class="pref-block">
+          <label class="motion-setting" for="enableGenres">
+            <span>显示「风格」</span>
+            <input type="checkbox" role="switch" id="enableGenres">
+          </label>
+        </div>
+      </section>
+      <section id="prefPlayback" role="tabpanel" aria-labelledby="tabPlayback" hidden>
+        <h2>音频输出</h2>
+        <div class="pref-block pref-line">
+          <span class="pref-icon" data-icon="wave"></span>
+          <div class="flex"><strong id="prefMode"></strong><span id="prefDevice" class="muted"></span></div>
+          <button id="prefOutput" class="btn">选择输出</button>
+        </div>
+        <h2>播放控制</h2>
+        <div class="pref-block">
+          <label class="motion-setting" for="rememberPlayback">
+            <span>记住播放位置和队列</span>
+            <input type="checkbox" role="switch" id="rememberPlayback">
+          </label>
+          <label class="motion-setting" for="systemMedia">
+            <span>Windows 媒体控制<small>使用媒体键，在系统中显示歌曲和封面</small></span>
+            <input type="checkbox" role="switch" id="systemMedia" aria-label="Windows 媒体控制">
+          </label>
+        </div>
+      </section>
+      <section id="prefListening" role="tabpanel" aria-labelledby="tabListening" hidden>
+        <h2 id="analysisHeading">本地听感分析</h2>
+        <section id="listening" class="pref-block" aria-labelledby="analysisHeading">
+          <div class="actions">
+            <div class="flex">
+              <strong id="analysisStatus" role="status" data-phase="checking">正在检查曲库…</strong>
+              <span id="analysisDetail" class="muted">用于智能选歌和风格建议</span>
+            </div>
+            <button id="analysisRun" class="btn" disabled>开始分析</button>
+            <button id="analysisRetry" class="btn" hidden>重试失败项</button>
+          </div>
+          <progress id="analysisProgress" value="0" max="1" aria-label="分析进度" hidden></progress>
+          <div id="analysisMessage" role="alert" hidden></div>
+          <details id="analysisFailures" hidden><summary></summary><ul></ul></details>
+          <label id="analysisOption" class="motion-setting" for="analysisAuto">
+            <span>自动分析新歌</span>
+            <input type="checkbox" role="switch" id="analysisAuto">
+          </label>
+        </section>
+        <h2>听感反馈</h2>
+        <div class="pref-block">
+          <label class="motion-setting" for="moodAsk">
+            <span>在播放队列中询问听感<small>仅在听感选歌后，主动打开队列时显示</small></span>
+            <input type="checkbox" role="switch" id="moodAsk" aria-label="询问听感">
+          </label>
+          <div class="pref-line pref-tuning" id="askOption" hidden>
+            <div class="flex">询问频率<small id="askHint"></small></div>
+            <div class="segments" id="askFrequency" role="group" aria-label="询问频率" aria-describedby="askHint">
+              <button value="every">每次</button><button value="often">经常</button><button value="occasional">偶尔</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="prefAppearance" role="tabpanel" aria-labelledby="tabAppearance" hidden>
+        <h2>语言</h2>
+        <div class="pref-block pref-line">
+          <label class="flex" for="language">界面语言</label>
+          <span id="languagePicker"></span>
+        </div>
+        <h2>主题</h2>
+        <select id="theme" aria-label="主题">
+          <option value="light">浅色</option><option value="dark">深色</option><option value="midnight">午夜</option>
+          <option value="daylight">白昼</option><option value="amber">琥珀</option>
+        </select>
+        <div id="themeOptions" role="group" aria-label="主题"></div>
+        <h2>动态效果</h2>
+        <div class="pref-block">
+          <label class="motion-setting" for="motionEnabled">
+            <span>界面动画</span>
+            <input type="checkbox" role="switch" id="motionEnabled">
+          </label>
+          <div class="pref-line pref-tuning" id="motionOption" hidden>
+            <div class="flex">动画风格<small id="motionHint"></small></div>
+            <div class="segments" id="motionLevel" role="group" aria-label="动画风格" aria-describedby="motionHint">
+              <button value="gentle">轻柔</button><button value="standard">标准</button><button value="vivid">生动</button>
+            </div>
+          </div>
+        </div>
+        <h2>自定义背景</h2>
+        <div class="pref-block">
+          <input id="bgPath" placeholder="本地图片路径" aria-label="背景图片路径">
+          <div class="actions"><label for="bgOpacity">背景强度</label><input type="range" id="bgOpacity" min="0" max="100" value="35"><output for="bgOpacity" id="bgValue">35%</output><button class="btn" id="btnClearBg">清除</button><button class="btn primary" id="btnApplyBg">应用</button></div>
+        </div>
+      </section>
+      <section id="prefAdvanced" role="tabpanel" aria-labelledby="tabAdvanced" hidden>
+        <h2>自定义样式</h2>
+        <div class="pref-block">
+          <textarea id="customCss" placeholder="自定义 CSS" spellcheck="false" aria-label="自定义 CSS"></textarea>
+          <div class="actions"><button class="btn primary" id="btnSaveCss">保存样式</button><button class="btn" id="btnOpenConfig">配置目录</button></div>
+        </div>
+        <h2>插件</h2>
+        <div class="pref-block pref-line">
+          <div id="pluginList" class="flex"></div><button class="btn" id="btnOpenPlugins">插件目录</button>
+        </div>
+        <h2>关于 Phonograph</h2>
+        <div class="pref-block">
+          <strong>© 2026 Phonograph contributors</strong>
+          <small>可按 GNU GPL 第三版修改和再分发本程序。本程序不附带任何担保。</small>
+          <details id="sourceLicense">
+            <summary>GNU GPL v3.0</summary>
+            <pre tabindex="0" lang="en" dir="ltr">LICENSE</pre>
+          </details>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer class="player">
+    <div id="miniShade" aria-hidden="true"></div>
+    <div id="miniTools">
+      <button id="miniPin" title="置顶" data-icon="pin" aria-pressed="false"></button>
+      <button id="miniMin" title="最小化" data-icon="minus"></button>
+      <button id="miniRestore" title="返回完整窗口 · Esc" data-icon="expand"></button>
+    </div>
+    <button id="miniLike" title="收藏" data-icon="heart"></button>
+    <div class="now">
+      <button id="nowArt" data-icon="note" title="沉浸播放 · Ctrl + I" aria-label="打开沉浸播放" aria-controls="stage" disabled></button>
+      <div class="flex"><div id="nowTitle">未在播放</div><div id="nowMeta">Phonograph</div></div>
+      <button id="nowMore" title="更多操作" data-icon="more" hidden></button>
+    </div>
+    <div class="transport">
+      <div class="controls">
+        <button id="btnShuffle" data-icon="shuffle" title="随机播放"></button>
+        <button id="btnPrev" data-icon="prev" title="上一首 · Ctrl + ←"></button>
+        <button id="btnPlay" data-icon="play" title="播放 · 空格"></button>
+        <button id="btnNext" data-icon="next" title="下一首 · Ctrl + →"></button>
+        <button id="btnRepeat" data-icon="repeat" title="列表循环"></button>
+      </div>
+      <div class="timeline">
+        <span id="timePos">0:00</span>
+        <input id="seek" aria-label="播放进度" type="range" min="0" max="10000" value="0" disabled>
+        <span id="timeDur">0:00</span>
+      </div>
+    </div>
+    <div class="right">
+      <button id="btnOutput" title="音频输出" data-icon="wave"><span id="outText">输出</span></button>
+      <div class="volume">
+        <button id="mute" data-icon="volume" aria-label="静音" aria-pressed="false" title="静音"></button>
+        <input id="volume" aria-label="音量" type="range" min="0" max="100" value="100">
+        <output for="volume" id="volumeValue">100%</output>
+      </div>
+      <button id="btnQueue" title="播放队列" aria-controls="queue" aria-expanded="false" data-icon="queue"></button>
+    </div>
+  </footer>
+  <section id="stage" aria-label="沉浸播放" hidden>
+    <div id="ambience" aria-hidden="true"></div>
+    <div class="stage-top">
+      <button id="collapseStage" data-icon="down" title="收起 · Esc" aria-label="收起沉浸播放"></button>
+      <div class="stage-source"><span id="playingBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="stageSource"></span></div>
+      <button id="stageSettings" data-icon="settings" title="设置"></button>
+    </div>
+    <div class="stage-body">
+      <button id="stageArt" title="查看专辑" aria-label="查看专辑"></button>
+      <div id="stageDeck">
+        <div id="stageInfo">
+          <div class="flex" aria-live="polite">
+            <h1 id="stageTitle"></h1>
+            <button id="stageArtist" title="查看艺术家"></button>
+            <button id="stageAlbum" title="查看专辑"></button>
+          </div>
+          <button id="stageLike" data-icon="heart" aria-label="收藏"></button>
+          <button id="stageMore" data-icon="more" title="更多操作"></button>
+        </div>
+        <div id="stageTransport"></div>
+        <div id="stageVolume"></div>
+      </div>
+      <div id="lyricView" hidden>
+        <div id="lyricScroll" tabindex="0" aria-label="歌词"></div>
+        <button id="followLyric" hidden data-icon="wave">回到当前歌词</button>
+        <button id="lyricOptions" data-icon="adjust" title="歌词设置" aria-label="歌词设置" aria-expanded="false" aria-controls="lyricPanel"></button>
+        <div id="lyricPanel" role="group" aria-label="歌词设置" hidden>
+          <div class="lyric-head">
+            <span id="lyricSource" role="status"></span>
+            <button id="lyricDone" data-icon="close" title="关闭" aria-label="关闭歌词设置"></button>
+          </div>
+          <div id="lyricTiming">
+            <button id="lyricEarly" title="歌词提前 0.2 秒">提前</button>
+            <button id="lyricZero" title="重置时间偏移" aria-live="polite">同步</button>
+            <button id="lyricLate" title="歌词延后 0.2 秒">延后</button>
+          </div>
+          <div class="lyric-actions">
+            <button id="lyricPick">载入歌词</button>
+            <button id="lyricOnline">在线匹配</button>
+            <button id="lyricInstrumental">标为纯音乐</button>
+            <button id="lyricReset">恢复自动匹配</button>
+            <button id="lyricSave">保存到本机</button>
+          </div>
+          <div id="lyricExportRow" hidden>
+            <button id="exportLyric" aria-describedby="exportNotice">导出歌词…</button>
+            <small id="exportNotice">仅供个人学习，请在 24 小时内删除。</small>
+          </div>
+        </div>
+        <input id="lyricFile" type="file" accept=".lrc,.txt" hidden>
+      </div>
+    </div>
+    <div class="stage-bottom">
+      <div id="stageSignal"><span id="stageFormat"></span></div>
+      <div id="stageTools">
+        <button id="stageMini" title="迷你播放器 · Ctrl + M" data-icon="mini"></button>
+        <button id="showLyrics" title="歌词" aria-pressed="false" aria-controls="lyricView" data-icon="lyrics"></button>
+      </div>
+    </div>
+  </section>
+  <aside id="queue" aria-label="播放队列与历史" hidden>
+    <div class="queue-tabs" role="tablist" aria-label="切换播放记录">
+      <button id="upcomingTab" role="tab" aria-controls="queueBody" aria-selected="true">播放队列</button>
+      <button id="historyTab" role="tab" aria-controls="queueBody" aria-selected="false">历史播放</button>
+      <button data-icon="close" title="关闭队列" id="closeQueue"></button>
+    </div>
+    <div id="queueBody" role="tabpanel" aria-labelledby="upcomingTab"></div>
+  </aside>
+</div>
+<dialog id="clearQueueDialog" aria-labelledby="clearQueueTitle">
+  <h2 id="clearQueueTitle">清空播放队列？</h2>
+  <p>清除所有待播歌曲，保留当前歌曲、歌单和播放历史。</p>
+  <div class="end"><button class="btn" data-close autofocus>取消</button><button class="btn primary" id="confirmClear">清空队列</button></div>
+</dialog>
+<dialog id="genreReview" aria-labelledby="reviewTitle">
+  <h2><span id="reviewTitle">补全风格</span><button data-close data-icon="close" aria-label="关闭"></button></h2>
+  <div class="review-info">
+    <span id="reviewProgress"></span>
+    <button class="text" id="reviewAnalyze">本地分析</button>
+    <button class="text" id="reviewRefresh" hidden>更新建议</button>
+  </div>
+  <div id="reviewTools">
+    <select id="reviewGroup" aria-label="按首选建议分组"></select>
+    <button class="text" id="reviewSelect" title="为当前组中尚未选择的歌曲勾选第一项">勾选本组首选</button>
+    <button class="text" id="reviewClear">清空本组</button>
+  </div>
+  <div id="reviewRows" aria-label="逐首选择风格"></div>
+  <div class="review-end">
+    <span id="reviewHint">只更新播放器内的风格，可撤销上次编辑。</span>
+    <button class="btn" data-close>取消</button>
+    <button class="btn primary" id="reviewApply" disabled>应用所选</button>
+  </div>
+</dialog>
+<dialog id="genreEditor" aria-labelledby="genreTitle">
+  <h2><span id="genreTitle">编辑风格</span><button data-close data-icon="close" title="关闭"></button></h2>
+  <form id="genreForm">
+    <div id="genreModes">
+      <label><input name="genreMode" type="radio" value="add" checked> 追加风格</label>
+      <label><input name="genreMode" type="radio" value="set"> 统一替换</label>
+    </div>
+    <input id="genreInput" aria-label="风格名称" maxlength="320" autocomplete="off" placeholder="多个风格用逗号分隔">
+    <section id="genreSuggestions" hidden>
+      <span data-icon="spark">本地分析建议</span>
+      <div></div>
+    </section>
+    <div id="genreChoices"></div>
+    <p id="genreHint" role="status"></p>
+    <div class="end">
+      <button type="button" id="genreOriginal" class="text">恢复原标签</button>
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="submit" class="btn primary">保存</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="artistEditor" aria-labelledby="artistHeading" aria-describedby="artistScope">
+  <h2><span id="artistHeading">编辑艺术家</span><button class="small" data-close data-icon="close" aria-label="关闭"></button></h2>
+  <div class="artist-context"><span class="muted" id="artistScope"></span><span id="artistCount"></span></div>
+  <div class="segments" id="artistModes" role="group" aria-label="批量操作">
+    <button id="artistAppend" aria-pressed="true">追加艺术家</button>
+    <button id="artistMissing" aria-pressed="false">只补未知</button>
+    <button id="artistReplace" aria-pressed="false">统一替换</button>
+  </div>
+  <div id="artistPicks" aria-label="已选艺术家"></div>
+  <label class="tag-filter" data-icon="search"><input type="search" id="artistSearch" placeholder="搜索或创建艺术家" aria-label="搜索或创建艺术家" maxlength="256" autocomplete="off"></label>
+  <div id="artistChoices"></div>
+  <div id="artistStatus" role="status"></div>
+  <div class="tag-footer">
+    <button class="text" id="artistReset">恢复原标签</button>
+    <button class="btn" id="artistCancel" data-close>取消</button>
+    <button class="btn primary" id="artistSave" disabled>保存</button>
+  </div>
+</dialog>
+<dialog id="tagEditor" aria-labelledby="tagTitle">
+  <h2><span id="tagTitle"></span><button data-close data-icon="close" title="关闭"></button></h2>
+  <label class="tag-filter" data-icon="search"><input type="search" id="tagSearch" placeholder="搜索" autocomplete="off"></label>
+  <div id="tagChoices"></div>
+  <div id="tagSelection"></div>
+  <label id="tagNameField">合并后显示为<input id="tagName" autocomplete="off" maxlength="256"></label>
+  <div class="tag-footer">
+    <span id="tagHint" role="status"></span>
+    <button class="btn" id="tagCancel" data-close>取消</button>
+    <button class="btn primary" id="tagApply" disabled>合并</button>
+  </div>
+</dialog>
+<dialog id="coverEditor" aria-labelledby="coverTitle">
+  <h2 id="coverTitle"><span id="coverHeading">歌单封面</span><button data-close data-icon="close" title="关闭"></button></h2>
+  <div id="coverPreview">
+    <div id="autoArt"></div>
+    <canvas width="768" height="768" id="crop" aria-label="拖动图片或使用方向键调整位置" tabindex="0" hidden></canvas>
+  </div>
+  <label class="crop-scale" hidden>缩放<input type="range" id="cropScale" min="100" max="400" value="100"><output id="cropValue">100%</output></label>
+  <label id="missingScope" hidden><input type="checkbox" id="onlyMissing" checked><span></span></label>
+  <p id="cropHint" role="status"></p>
+  <input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
+  <div class="actions"><button class="btn" id="chooseCover" data-icon="photo">选择图片</button>
+    <button id="resetCover" class="text">恢复自动封面</button>
+    <button class="btn primary" id="applyCover" disabled>保存</button></div>
+</dialog>
+<dialog id="mixRequest" aria-labelledby="askTitle">
+  <h2><span id="askTitle">一句话选歌</span><button data-close data-icon="close" aria-label="关闭"></button></h2>
+  <div class="request-mode">
+    <div class="segments" role="group" aria-label="解析方式">
+      <button id="askLocal" aria-pressed="true">本地解析</button>
+      <button id="askModel" aria-pressed="false">模型解析</button>
+    </div>
+    <button id="modelEdit" class="text" data-icon="settings">模型管理</button>
+  </div>
+  <div class="request-input">
+    <textarea id="askText" maxlength="400" rows="3" aria-label="想听什么" placeholder="说说你现在想听什么…" autofocus></textarea>
+    <div><span data-icon="spark"><span id="askSource"></span></span><span id="askLength">0 / 400</span></div>
+  </div>
+  <div id="askBody">
+    <div id="askStarter">
+      <div class="request-ideas">试试这样说<button id="askShuffle" class="text" data-icon="refresh">换一换</button></div>
+      <div id="askExamples" role="group" aria-label="选歌示例"></div>
+    </div>
+    <div id="askResult" hidden>
+      <div id="askTags"></div>
+      <div id="askCount" role="status"></div>
+      <div id="askProgress" hidden>
+        <span id="askAnalyzed"></span>
+        <button id="askAnalysis" class="text" title="打开设置中的本地听感分析">去分析</button>
+      </div>
+      <div id="askNotes"></div>
+    </div>
+    <div id="askFeedback" role="status" hidden></div>
+  </div>
+  <div class="request-end">
+    <button id="askBlend" class="btn smart-launch" hidden></button>
+    <div id="modelNotice" class="flex" hidden></div>
+    <button id="askCancel" class="btn" hidden>取消请求</button>
+    <button id="askSend" class="btn primary" hidden>发送解析</button>
+    <button id="askReview" class="btn" disabled>调整条件</button>
+    <button id="askGenerate" class="btn primary" hidden>生成歌单</button>
+  </div>
+</dialog>
+<dialog id="mixEditor" aria-labelledby="mixHeading">
+  <form id="mixForm">
+    <h2><span id="mixHeading">调整选歌条件</span><button type="button" data-close data-icon="close" aria-label="关闭"></button></h2>
+    <div class="mix-modes" role="group" aria-label="选歌方式">
+      <label><input type="radio" name="order" value="taste"><span>为你推荐</span></label>
+      <label><input type="radio" name="order" value="oldest"><span>久未播放</span></label>
+      <label><input type="radio" name="order" value="random"><span>随机探索</span></label>
+    </div>
+    <div class="mix-reason">
+      <p id="mixWhy"></p>
+      <label class="mix-liked"><input type="checkbox" name="liked" id="mixLiked">仅收藏</label>
+      <label class="mix-liked" title="根据歌名和专辑名中的现场版标记判断"><input type="checkbox" name="excludeLive" id="mixExcludeLive">跳过现场版</label>
+    </div>
+    <div class="mix-fields">
+      <label>歌曲数量<select id="mixLimit" name="limit">
+        <option value="10">10 首</option><option value="20">20 首</option><option value="30">30 首</option>
+        <option value="50">50 首</option><option value="100">100 首</option>
+      </select></label>
+      <label>同一艺术家<select id="mixArtist" name="perArtist">
+        <option value="0">不限</option><option value="1">最多 1 首</option><option value="2">最多 2 首</option>
+        <option value="3">最多 3 首</option><option value="5">最多 5 首</option>
+      </select></label>
+      <label>星级评分<select id="mixRating" name="rating">
+        <option value="0">不限</option><option value="3">三星及以上</option>
+        <option value="4">四星及以上</option><option value="5">仅五星</option>
+      </select></label>
+      <label>排除近期播放<select id="mixDays" name="days">
+        <option value="0">不排除</option><option value="1">近 24 小时</option>
+        <option value="7">近 7 天</option><option value="30">近 30 天</option>
+      </select></label>
+    </div>
+    <div id="mixArtists" role="group" aria-label="指定艺术家，点击可移除" hidden></div>
+    <div class="mix-label">听感 <span id="mixMoodHint"></span>
+      <button type="button" id="mixAnalysis" class="text" title="打开本地听感分析"></button>
+    </div>
+    <div id="mixMoods" role="group" aria-label="选择听感" aria-describedby="mixMoodHint"></div>
+    <div id="mixOptions" hidden>
+      <label class="mix-liked"><input id="mixConfirmed" type="checkbox">只用我确认的歌</label>
+      <button type="button" id="mixBlend" class="text" hidden></button>
+    </div>
+    <div class="mix-label">风格 <span>可多选，符合任一项即可</span></div>
+    <div id="mixGenres" role="group" aria-label="选择风格"></div>
+    <div class="mix-end">
+      <span id="mixCount" role="status"></span>
+      <button type="button" class="text" id="mixReset">重置</button>
+      <button type="submit" class="btn primary" id="mixApply">生成歌单</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="songDetails" aria-labelledby="songHeading">
+  <h2><span id="songHeading">歌曲详情</span>
+    <button id="songSourceCheck" class="text" data-icon="wave" hidden>音源分析</button>
+    <button class="small" data-icon="close" data-close aria-label="关闭"></button>
+  </h2>
+  <p id="songSourceError" role="alert" hidden></p>
+  <section id="songIdentity"></section>
+  <dl id="songNumbers">
+    <div title="单次听满 30 秒计一次，短于一分钟的歌曲听满一半计一次"><dt>播放次数</dt><dd id="songPlays"></dd></div>
+    <div><dt>累计听歌时长</dt><dd id="songTime"></dd></div>
+    <div><dt>上次播放</dt><dd id="songLast"></dd></div>
+  </dl>
+  <div class="song-tools">
+    <button id="songMood" data-icon="spark">我的听感<span></span><i data-icon="forward"></i></button>
+    <button id="songGenre" data-icon="genre">编辑风格<span></span><i data-icon="forward"></i></button>
+    <button id="songCover" data-icon="photo">编辑歌曲封面<span></span><i data-icon="forward"></i></button>
+    <button id="songOnline" data-icon="search">在线匹配<span>歌词与封面</span><i data-icon="forward"></i></button>
+  </div>
+  <details id="songFile"><summary>本地文件</summary><div></div></details>
+</dialog>
+<dialog id="onlineMatch" aria-labelledby="matchHeading">
+  <h2><span id="matchHeading">在线匹配</span><button class="small" data-icon="close" data-close aria-label="关闭"></button></h2>
+  <div class="match-bar">
+    <div class="match-switch" role="group" aria-label="匹配内容">
+      <button id="matchLyrics" data-icon="lyrics" aria-pressed="true">歌词</button>
+      <button id="matchCover" data-icon="photo" aria-pressed="false">封面</button>
+    </div>
+    <div id="matchSong"></div>
+  </div>
+  <form id="matchForm" autocomplete="off">
+    <label><span id="matchField">歌名</span><input id="matchName" maxlength="150" required spellcheck="false"></label>
+    <label>艺术家<input id="matchArtist" maxlength="150" spellcheck="false" placeholder="选填"></label>
+    <label id="matchAlbumField">专辑<input id="matchAlbum" maxlength="150" spellcheck="false" placeholder="选填"></label>
+    <button class="btn primary" id="matchFind" data-icon="search">查找</button>
+  </form>
+  <div class="match-source"><span id="matchSource"></span><button class="text" id="matchMethod" hidden></button></div>
+  <div id="matchBody">
+    <div id="matchMessage" role="status"></div>
+    <div id="matchResults" hidden>
+      <div id="matchList" aria-label="匹配结果"></div>
+      <div id="matchPreview" tabindex="0" aria-label="预览"></div>
+    </div>
+  </div>
+  <div class="match-bottom">
+    <span id="matchStatus" aria-live="polite"></span>
+    <button class="text" id="matchReset" hidden>恢复本地</button>
+    <button class="btn primary" id="matchApply" disabled>使用歌词</button>
+  </div>
+</dialog>
+<dialog id="listeningChart" aria-labelledby="chartHeading">
+  <h2><span id="chartHeading">听歌时光</span><button class="small" data-icon="close" data-close aria-label="关闭"></button></h2>
+  <div class="chart-total"><span>总听歌时间</span><b id="chartTime"></b><i data-icon="wave"></i></div>
+  <h4>听得最久的歌<span>TOP 5</span></h4>
+  <ol id="chartList"></ol>
+  <p id="chartEmpty" hidden></p>
+</dialog>
+<dialog id="moodEditor" aria-labelledby="moodHeading">
+  <form id="moodForm">
+    <h2><span id="moodHeading">我的听感</span><button type="button" id="moodInfo" aria-expanded="false" aria-controls="moodHint" aria-label="查看听感排名和说明" title="查看听感排名和说明">?</button><button type="button" data-close data-icon="close" aria-label="关闭"></button></h2>
+    <div id="moodSong"></div>
+    <p id="moodHint" hidden></p>
+    <div id="moodRows"></div>
+    <div class="mix-end">
+      <button type="button" class="text" id="moodReset">全部恢复自动</button>
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="submit" class="btn primary" id="moodSave">保存</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="mixSave" aria-labelledby="mixSaveHeading">
+  <form id="mixSaveForm">
+    <h2 id="mixSaveHeading">保存为歌单</h2>
+    <input id="mixName" maxlength="100" placeholder="歌单名称" aria-label="歌单名称" autocomplete="off">
+    <label class="mix-kind"><input type="radio" name="kind" value="dynamic">
+      <span>智能歌单<small id="mixDynamicHint"></small></span>
+    </label>
+    <label class="mix-kind"><input type="radio" name="kind" value="fixed">
+      <span>普通歌单<small>固定当前歌曲和顺序，之后可手动增删。</small></span>
+    </label>
+    <div class="mix-end">
+      <span id="mixSaveHint" role="status"></span>
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="submit" class="btn primary" id="mixCommit">保存</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="edit"><form id="editForm">
+  <h2 id="editTitle"></h2>
+  <input id="name" maxlength="100" placeholder="歌单名称" autocomplete="off">
+  <p id="editHint"></p>
+    <button type="button" class="text" id="newSmart" data-icon="spark" hidden>按条件创建智能歌单</button>
+  <div class="end"><button type="button" class="btn" data-close>取消</button><button id="submit" class="btn primary">创建</button></div>
+</form></dialog>
+<dialog id="picker">
+  <h2>添加歌曲<button data-close data-icon="close" title="关闭"></button></h2>
+  <input id="findTrack" type="search" placeholder="搜索歌曲、艺术家或专辑">
+  <div id="choices"></div>
+  <div class="end"><button class="btn" data-close>取消</button><button class="btn primary" id="addChecked">添加</button></div>
+</dialog>
+<dialog id="outputModal">
+  <h2>音频输出<button data-close data-icon="close" title="关闭"></button></h2>
+  <div id="outDetail">
+    <div class="signal-head"><strong id="outputMode"></strong><span id="signalStatus"></span>
+      <button class="help-dot" aria-label="当前输出详情" aria-describedby="outDiag">?</button>
+    </div>
+    <div id="signalPath">
+      <div><span>音源</span><strong id="sourceFormat"></strong></div>
+      <div><span id="targetLabel">输出</span><strong id="targetFormat"></strong></div>
+    </div>
+    <div id="outDiag" role="tooltip" hidden></div>
+  </div>
+  <h4><label for="backend">输出模式</label><button class="help-dot" aria-label="输出模式说明" aria-describedby="backendInfo">?</button></h4>
+  <div id="backendInfo" role="tooltip" hidden>共享模式可与其他应用同时播放。独占优先会尝试直接使用设备。ASIO 需要安装对应的驱动。</div>
+  <select id="backend" aria-label="输出模式"><option value="exclusive">WASAPI 独占优先</option><option value="shared">WASAPI 共享</option><option value="asio">ASIO</option></select>
+  <h4><label for="device" id="deviceLabel">设备</label><button class="help-dot" aria-label="设备详情" aria-describedby="deviceInfo">?</button></h4>
+  <select id="device" aria-label="输出设备"></select>
+  <div id="deviceInfo" role="tooltip" hidden></div>
+  <div class="perfect-row">
+    <label><input id="bitPerfect" type="checkbox" checked> 优先位完美播放</label>
+    <button class="help-dot" aria-label="位完美播放说明" aria-describedby="perfectInfo">?</button>
+  </div>
+  <div id="perfectInfo" role="tooltip" hidden>100% 音量绕过软件增益。位完美只表示播放器到驱动的路径。</div>
+  <div class="dop-row">
+    <div><label for="dopLimit">DSD 播放</label><button class="help-dot" aria-label="DSD 播放说明" aria-describedby="dopHelp">?</button></div>
+    <select id="dopLimit">
+      <option value="0">转为 PCM（默认）</option>
+      <option value="64">DoP 直通 · 最高 DSD64</option>
+      <option value="128">DoP 直通 · 最高 DSD128</option>
+      <option value="256">DoP 直通 · 最高 DSD256</option>
+    </select>
+  </div>
+  <div id="dopHelp" role="tooltip" hidden></div>
+  <label id="dopConsent" hidden><input type="checkbox" id="confirmDop"> 我已确认设备支持此规格并调低硬件音量。若设备不支持，直通可能产生噪声。</label>
+  <div id="outputTip" aria-hidden="true" hidden></div>
+  <div class="end"><button class="btn" data-close>取消</button><button class="btn primary" id="applyOutput">应用</button></div>
+</dialog>
+
+<div id="menu" hidden></div>
+<div id="toasts" role="status"></div>
+<script src="locale.js"></script>
+<script src="icons.js"></script>
+<script src="motion.js"></script>
+<script src="lyrics.js"></script>
+<script src="stage.js"></script>
+<script src="queue.js"></script>
+<script src="desktop.js"></script>
+<script src="artists.js"></script>
+<script src="tags.js"></script>
+<script src="genre-review.js"></script>
+<script src="genres.js"></script>
+<script src="smart-selection.js"></script>
+<script src="mood-feedback.js"></script>
+<script src="smart.js"></script>
+<script src="analysis.js"></script>
+<script src="request-parser.js"></script>
+<script src="request.js"></script>
+<script src="settings.js"></script>
+<script src="song-details.js"></script>
+<script src="online.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

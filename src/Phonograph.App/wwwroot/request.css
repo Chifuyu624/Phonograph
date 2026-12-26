@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Keep the editor and actions still while the live preview grows or wraps. */
+#mixRequest {width:min(520px,92vw);height:min(496px,94vh);max-height:94vh}
+#mixRequest[open] {display:flex;flex-direction:column}
+#mixRequest> :not(#askBody) {flex:none}
+#askBody {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin:15px -5px 0;padding:2px 5px}
+.request-input {background:var(--bg-elev);border:1px solid var(--border);border-radius:13px;padding:14px}
+.request-input:focus-within {border-color:var(--accent)}
+#askText {display:block;color:var(--text);background:none;box-shadow:none;border:0;margin:0;padding:0;min-height:0;outline:none;resize:none;width:100%;font:15px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif}
+#askText::placeholder {color:var(--text-faint)}
+.request-input>div,.request-input [data-icon],.request-end,.request-mode {display:flex;align-items:center;gap:10px}
+.request-mode {margin-bottom:14px;justify-content:space-between}
+.request-mode .segments {width:214px}
+.request-input>div {font-size:12px;color:var(--text-dim);justify-content:space-between;margin-top:9px}
+.request-input [data-icon] {gap:5px;color:var(--accent);min-width:0}
+#askSource {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#askLength {flex:none;font-variant-numeric:tabular-nums}
+.request-input svg {width:15px;height:15px}
+.request-ideas,#askProgress {display:flex;align-items:center;gap:10px;color:var(--text-dim);font-size:13px}
+.request-ideas {justify-content:space-between;padding:0 5px 4px;font-weight:500}
+#askExamples button {display:flex;width:100%;justify-content:space-between;text-align:left;padding:7px 6px;font-size:13px;border-radius:9px;line-height:1.5}
+#askExamples button:after {content:"↖";font-size:14px;color:var(--text-dim)}
+#askExamples button:hover {color:var(--text);background:var(--bg-elev)}
+#askProgress {margin-top:9px;font-variant-numeric:tabular-nums}
+#askTags {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#askTags span {font-size:13px;padding:5px 12px;color:var(--accent);border-radius:20px;background:var(--accent-soft);overflow-wrap:anywhere}
+#askNotes,#askFeedback {font-size:13px;color:var(--text-dim);line-height:1.65;overflow-wrap:anywhere}
+#askNotes:not(:empty),#askFeedback {margin-top:8px}
+#askCount:not(:empty) {margin-top:12px;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.request-end {border-top:1px solid var(--border);padding-top:16px;margin-top:10px;gap:14px;min-height:51px}
+#askBlend {padding-inline:12px}
+/* Avoid a flash on each keystroke during the short local debounce. */
+.request-end button:disabled,#askAnalysis:disabled {transition-delay:0s,0s,.14s}
+#askReview {margin-left:auto}
+#modelNotice {color:var(--text-dim);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+#modelNotice strong {font-weight:500;color:var(--text);margin-bottom:2px}
+@media(max-height:550px){
+  #mixRequest {height:min(438px,96vh);max-height:96vh;padding:15px 20px}
+  #mixRequest h2 {margin-bottom:10px}
+  .request-mode {margin-bottom:9px}
+  #askText {height:54px}
+  #askBody {margin-top:10px}
+  #askExamples button {padding-block:5px}
+  .request-end {margin-top:8px;padding-top:11px;min-height:46px}
+}

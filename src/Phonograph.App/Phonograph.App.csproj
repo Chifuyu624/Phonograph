@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(PhonographFramework)-windows10.0.17763.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <PlatformTarget>x86</PlatformTarget>
+    <RuntimeIdentifier>win-x86</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Phonograph</AssemblyName>
+    <InformationalVersion Condition="'$(InformationalVersion)' == ''">0.1.0-gpl-dev</InformationalVersion>
+    <!-- Public contact used by the online catalog clients. Forks can override this at build time. -->
+    <PhonographProjectUrl Condition="'$(PhonographProjectUrl)' == ''">https://github.com/Chifuyu624/Phonograph</PhonographProjectUrl>
+    <RootNamespace>Phonograph.App</RootNamespace>
+    <ApplicationIcon>Phonograph.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Phonograph.Core\Phonograph.Core.csproj" />
+  </ItemGroup>
+
+  <!-- 界面资源：全部作为普通文件复制到输出目录，用户可以直接改，不需要重新编译 -->
+  <ItemGroup>
+    <Resource Include="Phonograph.ico" />
+    <Content Include="../../LICENSE" Link="wwwroot/GPL-3.0.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Compile Include="../Localization/UiLanguage.cs" Link="UiLanguage.cs" />
+    <Compile Include="../Shared/WindowPalette.cs" Link="WindowPalette.cs" />
+    <EmbeddedResource Include="../Localization/player.json" LogicalName="Strings.json" />
+    <AssemblyMetadata Include="ProjectUrl" Value="$(PhonographProjectUrl)" />
+    <Content Include="wwwroot\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

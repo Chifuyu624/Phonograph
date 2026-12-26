@@ -1,0 +1,43 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+.motion-setting {display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0;cursor:pointer}
+.motion-setting small {display:block;color:var(--text-dim);font-size:12px;margin-top:4px}
+.motion-setting input {appearance:none;cursor:pointer;flex:none;width:40px;height:24px;padding:3px;border-radius:14px;
+  background:color-mix(in srgb,var(--text) 24%,transparent)}
+.motion-setting input:checked {background:var(--accent)}
+.motion-setting input::before {content:"";display:block;width:18px;height:18px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003}
+.motion-setting input:checked::before {transform:translateX(16px)}
+.motion {--ease-out:cubic-bezier(.2,.75,.24,1)}
+.motion .motion-setting input::before {transition:transform .16s var(--ease-out)}
+.motion #menu {transition:opacity .1s,display .1s allow-discrete}
+.motion #menu[hidden] {opacity:0;pointer-events:none}
+.motion #queue {transition:opacity .18s,transform .23s var(--ease-out),display .23s allow-discrete}
+.motion #queue[hidden] {opacity:0;transform:translateX(60px);pointer-events:none}
+.motion dialog {
+  transition:opacity .16s,transform .2s var(--ease-out),display .2s allow-discrete,overlay .2s allow-discrete;
+}
+.motion dialog:not([open]) {opacity:0;transform:translateY(7px) scale(.98);pointer-events:none}
+.motion dialog::backdrop {transition:opacity .18s,display .18s allow-discrete,overlay .18s allow-discrete}
+.motion dialog:not([open])::backdrop {opacity:0;pointer-events:none}
+@starting-style {
+  .motion dialog[open] {opacity:0;transform:translateY(12px) scale(.975)}
+  .motion dialog[open]::backdrop {opacity:0}
+  .motion #queue:not([hidden]) {opacity:0;transform:translateX(60px)}
+}
+.motion .card .art {transition:filter .18s,transform .22s var(--ease-out)}
+.motion .card .open:hover .art {transform:translateY(-3px)}
+.motion .controls button:active {transform:scale(.92)}
+.motion .controls button {transition:transform .14s,background .14s,color .14s}
+.motion .toast {animation:appear .17s var(--ease-out)}
+@keyframes appear {from {opacity:0;transform:translateY(7px)}}
+.motion[data-motion=gentle] :is(#queue,dialog,.controls button,.card .art) {
+  transition:opacity .11s,background-color .1s,display .11s allow-discrete,overlay .11s allow-discrete}
+.motion[data-motion=gentle] :is(#queue,dialog,.controls button:active,.card .open:hover .art) {transform:none}
+.motion[data-motion=gentle] :is(.toast,.playing #playingBars i) {animation:none}
+.motion[data-motion=vivid] {--ease-out:cubic-bezier(.18,.88,.28,1.13)}
+.motion[data-motion=vivid] #queue {transition-duration:.24s,.34s,.34s}
+.motion[data-motion=vivid] dialog {transition-duration:.2s,.29s,.29s,.29s}
+.motion[data-motion=vivid] .card .open:hover .art {transform:translateY(-5px) scale(1.015)}
+html:not(.motion) *,html:not(.motion) *::before,html:not(.motion) *::after,html:not(.motion) dialog::backdrop {
+  transition:none!important;animation:none!important;scroll-behavior:auto!important
+}
+html:not(.motion) #volume::-webkit-slider-thumb {transition:none}

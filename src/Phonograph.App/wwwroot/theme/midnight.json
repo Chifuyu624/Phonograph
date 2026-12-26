@@ -1,0 +1,20 @@
+{
+  "title": "午夜（默认）",
+  "bg": "#0b0d12",
+  "bg-elev": "#12151d",
+  "bg-elev-2": "#171b25",
+  "bg-hover": "#1d2230",
+  "bg-active": "#232a3a",
+  "border": "#232838",
+  "text": "#e7ebf3",
+  "text-dim": "#98a1b3",
+  "text-faint": "#646d80",
+  "accent": "#4c8dff",
+  "accent-soft": "rgba(76, 141, 255, .16)",
+  "accent-text": "#ffffff",
+  "good": "#35c48d",
+  "warn": "#ffb648",
+  "bad": "#ff6161",
+  "radius": "10px",
+  "radius-sm": "7px"
+}

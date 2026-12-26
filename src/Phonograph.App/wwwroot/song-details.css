@@ -1,0 +1,61 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#songDetails,#listeningChart {width:min(520px,92vw);font-variant-numeric:tabular-nums}
+#songSourceCheck {margin-left:auto;background:transparent;min-height:29px;padding-inline:6px}
+#songSourceError {color:var(--accent);margin-top:0}
+#songIdentity {display:flex;gap:18px;align-items:center;user-select:text}
+#songIdentity .art {width:114px;border-radius:10px;box-shadow:0 3px 13px #0808101c}
+#songIdentity b {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;
+  font-size:20px;font-weight:650;letter-spacing:-.3px;line-height:1.3;margin-bottom:4px}
+#songIdentity .flex :is(span,small) {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--text-dim)}
+#songIdentity .flex span {font-size:13px}
+#songIdentity small {margin-top:10px;font-size:12px}
+#songNumbers {display:grid;grid-template-columns:1fr 1.25fr 1.1fr;align-items:center;padding:14px 0;
+  background:var(--bg-elev);border-radius:11px;text-align:center;margin:21px 0 10px}
+#songNumbers div+div {border-left:1px solid var(--border)}
+#songNumbers dt,#songFile {font-size:12px;color:var(--text-dim)}
+#songNumbers dd {margin:3px 0 0;font-weight:600;font-size:15px}
+.song-tools button {width:calc(100% + 16px);margin:0 -8px;border-radius:8px;padding:12px 8px;gap:10px;white-space:nowrap}
+.song-tools button:hover,#chartList button:hover {background:var(--bg-hover)}
+.song-tools button>svg {width:17px;color:var(--accent)}
+.song-tools span {flex:1;text-align:right;font-size:13px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis}
+.song-tools i svg {width:14px;color:var(--text-faint)}
+#songFile {border-top:1px solid var(--border);margin-top:9px;padding-top:13px}
+#songFile summary {cursor:pointer;width:fit-content}
+#songFile summary:hover {color:var(--text)}
+#songFile div {user-select:text;overflow-wrap:anywhere;padding-top:7px}
+#listeningChart {width:min(490px,92vw)}
+.chart-total {isolation:isolate;position:relative;padding:17px 20px;border-radius:12px;overflow:hidden;
+  background:linear-gradient(115deg,var(--accent-soft),var(--bg-elev))}
+.chart-total span {font-size:13px;font-weight:500}
+.chart-total b {display:block;font-size:30px;letter-spacing:-.7px;font-weight:650;margin-top:2px}
+.chart-total i {position:absolute;right:22px;top:50%;transform:translateY(-50%);color:var(--accent);z-index:-1}
+.chart-total i::before {content:"";position:absolute;inset:-60px;border-radius:50%;opacity:.22;
+  background:repeating-radial-gradient(circle,transparent 0 7px,currentColor 8px,transparent 9px);mask:radial-gradient(transparent 31%,black 45%,transparent 73%)}
+.chart-total svg {width:62px;height:62px;stroke-width:2.4}
+#listeningChart h4 {display:flex;align-items:center;justify-content:space-between;font-size:15px;margin:21px 0 8px}
+#listeningChart h4 span {font-size:11px;font-weight:700;color:var(--text-dim);letter-spacing:1px}
+#chartList {list-style:none;margin:0;padding:0}
+#chartList button {width:calc(100% + 16px);margin:0 -8px;padding:8px;border-radius:9px;gap:12px}
+#chartList .art {width:42px}
+#chartList .place {width:18px;text-align:center;font-size:16px;color:var(--text-dim);font-weight:600}
+#chartList li:first-child .place {color:var(--accent)}
+#chartList .muted {font-size:12px}
+.chart-duration {width:102px;text-align:right;font-weight:500;font-size:13px;white-space:nowrap}
+.chart-duration i {display:block;margin-top:7px;height:3px;border-radius:3px;
+  background:linear-gradient(to right,var(--accent) var(--share),var(--bg-active) var(--share))}
+#chartEmpty {margin:24px 0;text-align:center}
+@media(max-height:625px) {
+  #songDetails,#listeningChart {padding:16px 20px;max-height:94vh}
+  #songDetails h2,#listeningChart h2 {margin-bottom:10px;font-size:18px}
+  #songIdentity .art {width:94px}
+  #songIdentity b {font-size:18px}
+  #songNumbers {padding:9px 0;margin:12px 0 6px}
+  #songFile {margin-top:5px;padding-top:8px}
+  .song-tools button {padding-block:8px}
+  .chart-total {padding:10px 16px}
+  .chart-total b {font-size:24px}
+  .chart-total svg {width:48px;height:48px}
+  #listeningChart h4 {margin:10px 0 4px}
+  #chartList button {padding-block:5px}
+  #chartList .art {width:37px}
+}

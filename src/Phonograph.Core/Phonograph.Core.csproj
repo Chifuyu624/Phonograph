@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(PhonographFramework)-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <SelfContained>false</SelfContained>
+    <AssemblyName>Phonograph.Core</AssemblyName>
+    <RootNamespace>Phonograph</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- 这是给用户自己改的项目，关掉严格警告以免二次开发时被噪声干扰 -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Phonograph.LibraryTest" />
+    <InternalsVisibleTo Include="Phonograph.Analysis" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <None Update="libFLAC\COPYING.Xiph;libFLAC\README.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+</Project>

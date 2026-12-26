@@ -1,0 +1,37 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#genreReview {width:min(785px,94vw);max-height:92vh}
+#genreReview[open] {display:flex;flex-direction:column}
+#genreReview h2 {margin-bottom:8px}
+.review-info,#reviewTools,.review-end,.review-row,.review-row label,.review-row>div {
+  display:flex;align-items:center;gap:12px
+}
+.review-info,#reviewTools,.review-end {flex:none}
+.review-info {color:var(--text-dim);font-size:13px;flex-wrap:wrap;gap:10px}
+#reviewTools {margin:16px 0 10px}
+#reviewGroup {margin:0 auto 0 0;max-width:48%;width:245px;padding:7px 10px;font-size:13px}
+#reviewTools .text,.review-info .text {font-size:13px}
+#reviewRows {min-height:0;overflow:auto;overscroll-behavior:contain;margin:0 -7px;padding:0 7px}
+#reviewRows p {padding:30px 5px;text-align:center}
+.review-row {padding:10px 4px;border-top:1px solid var(--border);min-height:61px}
+.review-row label {min-width:0;flex:1;cursor:pointer}
+.review-row .art {width:39px;border-radius:6px}
+.review-row input {margin:0;flex:none;width:15px;height:15px;cursor:pointer}
+.review-row>div {width:60%;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.review-row button {display:block;background:var(--bg-elev);padding:6px 11px;border-radius:20px;
+  max-width:100%;font-size:12px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.review-row button:hover {background:var(--bg-active)}
+.review-row button[aria-pressed=true] {background:var(--accent-soft);color:var(--accent);font-weight:600}
+.review-end {border-top:1px solid var(--border);padding-top:15px}
+.review-end span {font-size:12px;color:var(--text-dim);flex:1}
+.genre-filters .text {font-size:13px;margin-left:5px}
+.genre-filters .text svg {width:15px;height:15px}
+@media(max-height:570px){
+  #genreReview {padding:14px 18px;max-height:96vh}
+  #reviewTools {margin:10px 0 8px}
+  .review-end {padding-top:10px}
+}
+@media(max-width:810px){
+  .review-row button {padding-inline:8px}
+  .review-row label {gap:8px}
+  .review-row>div {width:58%}
+}

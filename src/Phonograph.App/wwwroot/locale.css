@@ -1,0 +1,26 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+.language-picker {width:auto;min-width:158px;padding:8px 12px;cursor:pointer}
+.welcome .language-picker {margin-top:15px;font-size:13px;min-width:116px;background-color:var(--bg);color:var(--text-dim)}
+:lang(ko) {word-break:keep-all}
+html:not(:lang(zh-CN)) #menu {width:244px}
+html:not(:lang(zh-CN)) #menu button span {white-space:normal;text-align:left;overflow-wrap:anywhere}
+#prefTabs button {white-space:nowrap}
+#prefs .actions,.request-end {flex-wrap:wrap}
+#prefs .motion-setting>span {min-width:0}
+#prefs .motion-setting input[role=switch] {flex:none}
+html:not(:lang(zh-CN)) #trackCount {font-size:11px}
+html:not(:lang(zh-CN)) #settings {gap:6px;padding-inline:7px}
+html:not(:lang(zh-CN)) #list header {flex-wrap:wrap;row-gap:10px}
+html:not(:lang(zh-CN)) #list header .btn {white-space:nowrap}
+html:not(:lang(zh-CN)) .welcome p {max-width:min(92%,480px)}
+@media(max-width:1060px){
+  html:not(:lang(zh-CN)) #prefTabs {justify-content:space-between;gap:6px}
+  html:not(:lang(zh-CN)) #prefTabs button {font-size:13px}
+  html:not(:lang(zh-CN)) #prefTabs svg,html:not(:lang(zh-CN)) #trackCount {display:none}
+  html:not(:lang(zh-CN)) .sidebar .nav-item {font-size:13px;gap:7px}
+}
+@media(max-width:950px) {
+  html:not(:lang(zh-CN)) .player #btnOutput {white-space:normal;flex:none;max-width:77px;line-height:1.2;font-size:11px;padding:4px 6px}
+  html:not(:lang(zh-CN)) .pref-tuning {flex-wrap:wrap}
+  html:not(:lang(zh-CN)) #list.selecting .selection-bar {gap:9px}
+}

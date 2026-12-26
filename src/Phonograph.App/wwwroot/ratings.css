@@ -1,0 +1,44 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+.track-feedback,
+.track-feedback .stars {
+  display:flex;
+  align-items:center;
+  flex:none;
+}
+.track-feedback {gap:12px}
+#list.selecting .track-feedback {display:none}
+.track-feedback button {width:26px;height:32px;border-radius:6px;color:var(--text-dim)}
+.track-feedback button svg {width:17px;height:17px}
+.track-feedback .stars button {width:19px;color:color-mix(in srgb,var(--text-dim) 50%,transparent)}
+.track-feedback .stars svg {width:15px;height:15px;stroke-width:1.6}
+.track-feedback button:hover,
+.track-feedback button:focus-visible,
+.track-feedback .stars button:has(~ button:hover) {color:var(--accent)}
+.track-feedback button[aria-pressed=true],
+.track-feedback .stars button:has(~ button[aria-pressed=true]) {color:var(--accent)}
+.track-feedback button[aria-pressed=true] svg,
+.track-feedback .stars button:has(~ button[aria-pressed=true]) svg {fill:currentColor}
+.track-feedback .stars button:hover ~ button svg {fill:none}
+.track-feedback .stars button:hover ~ button {color:var(--text-faint)}
+.track-feedback button:hover svg {transform:scale(1.1)}
+.track-feedback button:hover {z-index:1}
+.track-feedback button svg {pointer-events:none}
+.nav-item[data-view=favorites].active svg {fill:currentColor}
+
+/* Keep the columns still while revealing only unsaved actions on hover. */
+@media (hover:hover) and (pointer:fine) {
+  #list .row:not(:hover):not(:has(:focus-visible)) .track-feedback
+    button[aria-pressed=false]:not(:has(~ button[aria-pressed=true])) {opacity:0}
+}
+
+@media(max-width:1120px) {
+  #list .row:not(.compact) {gap:9px}
+  #list .row-album {width:22%}
+  .track-feedback {gap:7px}
+}
+@media(max-width:820px) {
+  #list .row:not(.compact) {gap:5px}
+  .track-feedback {gap:4px}
+  .track-feedback .stars button {width:17px}
+  .track-feedback .stars svg {width:14px;height:14px}
+}

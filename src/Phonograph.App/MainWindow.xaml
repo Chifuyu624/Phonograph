@@ -1,0 +1,34 @@
+<Window x:Class="Phonograph.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="" AutomationProperties.Name="Phonograph" Icon="Phonograph.ico" Height="800" Width="1220"
+        MinHeight="420" MinWidth="720"
+        Background="#FFFFFF"
+        WindowStartupLocation="CenterScreen">
+  <Grid Background="{Binding Background,RelativeSource={RelativeSource AncestorType=Window}}">
+    <!-- Render the mark before the browser process exists. WebView2 owns a child HWND. -->
+    <StackPanel x:Name="StartupMark" Orientation="Horizontal" HorizontalAlignment="Center"
+                VerticalAlignment="Center" IsHitTestVisible="False" UseLayoutRounding="True">
+      <Border Width="54" Height="54" CornerRadius="16">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0.15,0" EndPoint="0.85,1">
+            <GradientStop Color="#FF637A" Offset="0"/>
+            <GradientStop Color="#EB1940" Offset="1"/>
+          </LinearGradientBrush>
+        </Border.Background>
+        <!-- Use the sidebar's vector waveform at any monitor DPI. -->
+        <Viewbox Width="38" Height="38">
+          <Canvas Width="24" Height="24">
+            <Path Stroke="White" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                  Data="M3,10 V14 M7.5,6 V18 M12,2 V22 M16.5,7 V17 M21,9 V15"/>
+          </Canvas>
+        </Viewbox>
+      </Border>
+      <TextBlock x:Name="StartupTitle" Text="Phonograph" Margin="15,0,0,1" VerticalAlignment="Center"
+                 FontFamily="Segoe UI" FontSize="32" FontWeight="Bold" Foreground="#1D1D1F"
+                 TextOptions.TextFormattingMode="Display"/>
+    </StackPanel>
+    <wv2:WebView2 x:Name="Web" Visibility="Hidden"/>
+  </Grid>
+</Window>

@@ -4,7 +4,9 @@
 
 一款免费的 Windows 本地音乐播放器。把自己的音乐文件夹加进来，按专辑、艺术家和歌单听歌。接上独立解码器后，可以在播放栏切换 WASAPI 共享、WASAPI 独占和 ASIO，兼容设备还可使用 DoP 播放 DSD。
 
-**目前正在小范围试用。带 ASIO 的测试构建已暂停新增分发，等待许可确认。** 本仓库用于项目介绍和[问题反馈](https://github.com/Chifuyu624/Phonograph/issues)，暂未公开安装包或源代码。
+**项目源码采用 [GNU GPL 第三版](LICENSE)（GPL-3.0-only）。** 欢迎查看代码、改进翻译、复现问题和提交改动。带 ASIO 的旧测试构建仍暂停新增分发。当前提供源码，无公开安装包。
+
+[构建和测试](BUILDING.md) · [参与开发](CONTRIBUTING.md) · [第三方组件](THIRD_PARTY.md) · [反馈问题](https://github.com/Chifuyu624/Phonograph/issues)
 
 ![Phonograph 首页，左侧是资料库和自建歌单，右侧是专辑推荐与最近播放](docs/library.png)
 
@@ -25,9 +27,13 @@
 
 *图中的信号由测试程序生成。* 录音设备、母带滤波、不同版本的后期处理都可能影响频谱。单个截止频率不能证明升频，超声区的噪声也不能证明原生 DSD。分析在本机进行，保留原始文件。导出报告可能包含文件名和歌曲信息，分享前请检查。
 
-## 拿到试用包后
+## 从源码开始
 
-1. 使用 64 位 Windows 10 或 11，完整解压到新目录，打开 `Phonograph.exe`。已经包含 .NET 运行时。缺少 [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) 时请按启动提示安装。
+在 64 位 Windows 上，安装 .NET 10 SDK 和 PowerShell 7，在项目根目录运行 `pwsh -File .\build.ps1`。脚本会恢复依赖，完成后打印程序路径。音源分析随默认构建提供，听感模型可按需另行安装。详见[构建指南](BUILDING.md)。
+
+## 第一次运行
+
+1. 使用 64 位 Windows 10 或 11，在构建输出目录中打开 `Phonograph.exe`。程序包含 .NET 运行时。缺少 [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) 时请按启动提示安装。
 2. 在欢迎页或「设置 → 外观 → 界面语言」选择简体中文、English、繁體中文、日本語或 한국어。较早的试用包没有语言选择和音源分析。
 3. 点击「添加音乐文件夹」。建议先用一个小目录试播。默认使用 WASAPI 共享，软件音量 25%，DSD 默认转为 PCM。
 4. 如果需要独占输出，点击底栏的输出方式。主程序是 32 位，ASIO 需要能供 32 位应用使用的驱动。DoP 需要兼容的设备，启用前请先调低耳放音量，直通时用硬件控制音量。
@@ -58,6 +64,10 @@
 
 **Issues 公开可见。** 请勿提交密钥、验证码、完整日志、个人文件路径、音频、歌词、未经授权的图片或私人权属材料。
 
-本机听感分析使用 Pablo Alonso 和 Universitat Pompeu Fabra 音乐技术研究组发布的 [Essentia Models](https://essentia.upf.edu/models.html)。模型来源、署名与许可见试用包的 `analysis/models` 目录。
+本机听感分析可使用 Pablo Alonso 和 Universitat Pompeu Fabra 音乐技术研究组发布的 [Essentia Models](https://essentia.upf.edu/models.html)。仓库不含这些权重，适用许可见[模型说明](src/Phonograph.Analysis/models/README.md)。
+
+## 许可
+
+Phonograph 的项目代码可按 [GNU GPL 第三版](LICENSE)使用、修改及再分发，不附带任何担保。第三方库、可选模型及商标适用各自的条款。源码许可不追溯更改历史试用包的授权状态。
 
 ASIO is a registered trademark of Steinberg Media Technologies GmbH.

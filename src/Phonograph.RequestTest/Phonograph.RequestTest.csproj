@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(PhonographFramework)-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Phonograph.App</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Localization/UiLanguage.cs" Link="UiLanguage.cs" />
+    <EmbeddedResource Include="../Localization/player.json" LogicalName="Strings.json" />
+    <Compile Include="..\Phonograph.App\ModelService.cs;..\Phonograph.App\ModelEdit.cs;..\Phonograph.App\ModelDialogs.cs" Link="%(Filename)%(Extension)" />
+    <Page Include="..\Phonograph.App\ModelDialog.xaml" Link="ModelDialog.xaml" />
+    <Content Include="..\Phonograph.App\wwwroot\theme\*.json" Link="wwwroot\theme\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

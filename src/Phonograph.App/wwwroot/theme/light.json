@@ -1,0 +1,16 @@
+{
+  "bg": "#ffffff",
+  "bg-elev": "#f6f6f8",
+  "bg-elev-2": "#ebebef",
+  "bg-hover": "#f0f0f4",
+  "bg-active": "#e7e7eb",
+  "border": "#e7e7eb",
+  "text": "#202024",
+  "text-dim": "#727278",
+  "text-faint": "#8b8b92",
+  "accent": "#e63250",
+  "accent-soft": "#ffedf1",
+  "title": "浅色",
+  "accent-text": "#ffffff",
+  "css": "html{color-scheme:light}"
+}

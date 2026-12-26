@@ -4,13 +4,15 @@
 
 Phonograph is a free Windows player for your local music collection. Browse albums, build playlists and switch between WASAPI shared, WASAPI exclusive and ASIO from the playback bar. Compatible DACs can also play DSD over PCM (DoP).
 
-**Currently in private testing.Distribution of new ASIO-enabled test builds is paused pending license confirmation.** This repository hosts the project overview and [issue tracker](https://github.com/Chifuyu624/Phonograph/issues). There is no public download or source release yet.
+**Phonograph source code is licensed under the [GNU GPL version 3 only](LICENSE).** Contributions, translations and reproducible bug reports are welcome. Distribution of the previous ASIO-enabled test binaries remains paused. No public installer is available.
+
+[Build and test](BUILDING.md) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY.md) · [Report an issue](https://github.com/Chifuyu624/Phonograph/issues)
 
 ![English welcome screen with the music folder button and language selector](docs/welcome-en.png)
 
 ## Getting started
 
-1. Extract the entire test package to a new folder on 64-bit Windows 10 or 11 and open `Phonograph.exe`. The .NET runtime is included. If prompted, install [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).
+1. On 64-bit Windows 10 or 11, install the .NET 10 SDK and PowerShell 7. Run `pwsh -File .\build.ps1` at the repository root, then open the printed path to `Phonograph.exe`. If prompted, install [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).
 2. Choose English in the menu below the button on the welcome screen. You can change it later under **Settings → Appearance → Display language** (设置 → 外观 → 界面语言). Simplified Chinese, Traditional Chinese, Japanese and Korean are also available. Earlier test versions may lack language selection and source analysis.
 3. Select **Add music folder**. Try a small folder first. A fresh profile starts in WASAPI shared mode at 25% volume with DSD converted to PCM.
 4. Click the output mode in the bottom bar to change devices. The player is a 32-bit application and requires a compatible ASIO driver. For DoP, check your DAC’s capabilities and turn down the physical amplifier first. Use hardware volume control during passthrough.
@@ -47,6 +49,10 @@ Service operators can include the service name, timestamp with time zone, client
 
 **Issues are public.** Omit keys, verification codes, personal paths, full logs, music, lyrics, unauthorized images and private documents.
 
-On-device mood analysis uses [Essentia Models](https://essentia.upf.edu/models.html) by Pablo Alonso and the Music Technology Group at Universitat Pompeu Fabra. See `analysis/models` in the test package for individual credits, sources and licenses.
+Optional mood analysis uses [Essentia Models](https://essentia.upf.edu/models.html) by Pablo Alonso and the Music Technology Group at Universitat Pompeu Fabra. Weights are excluded from this repository. See [model credits and licenses](src/Phonograph.Analysis/models/README.md).
+
+## License
+
+You may use, modify and redistribute Phonograph's own code under [GNU GPL version 3 only](LICENSE), without warranty. Third-party dependencies, optional data and trademarks have separate terms. This source release does not change the licensing status of earlier test packages.
 
 ASIO is a registered trademark of Steinberg Media Technologies GmbH.

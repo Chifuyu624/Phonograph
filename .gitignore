@@ -1,0 +1,50 @@
+# Build, restore and editor state
+.work/
+**/bin/
+**/obj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.pdb
+*.dll
+*.exe
+*.nupkg
+*.zip
+*.7z
+*.log
+node_modules/
+artifacts/
+publish/
+preview*/
+backup/
+test-profile/
+# Local data and secrets
+.env*
+*.pfx
+*.pem
+*.key
+*.p12
+*.db
+*.sqlite*
+config.json
+library-cache.json
+collection.json
+playback.json
+*credentials*
+*secrets*
+# Optional, separately licensed model files
+*.onnx
+src/Phonograph.Analysis/models/*
+!src/Phonograph.Analysis/models/README.md
+# Never add a music library. Only synthetic numeric fixtures are checked in.
+*.dsf
+*.dff
+*.flac
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.lrc
+!src/Phonograph.LibraryTest/Fixtures/seek-*.flac

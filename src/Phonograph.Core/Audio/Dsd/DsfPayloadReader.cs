@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: GPL-3.0-only
+using System;
+using System.IO;
+using NAudio.Wave;
+
+namespace Phonograph.Audio.Dsd;
+
+// Private staging format: two chronological MSB-first bytes per channel.
+// Only DopOutput may consume this data. It is never routed to a PCM device.
+internal sealed class DsfPayloadReader : WaveStream
+{
+    private readonly Stream _file;
+    private readonly DsfHeader _header;
+    private readonly byte[] _block = new byte[8192];
+    private long _loaded = -1, _frame;
+    public override WaveFormat WaveFormat { get; }
+    public override long Length { get; }
+    public override TimeSpan TotalTime => TimeSpan.FromSeconds(_header.DurationSeconds);
+    public override long Position
+    {
+        get => _frame * 4;
+        set => _frame = Math.Clamp(value, 0, Length) / 4;
+    }
+
+    internal DsfPayloadReader(string path, int rate, TimeSpan start)
+    {
+        _file = File.OpenRead(path);
+        try
+        {
+            _header = DsfHeader.Read(_file);
+            if (_header.Channels != 2 || _header.ChannelType != 2 ||
+                _header.SampleRate != rate * 16 || _header.SampleCount % 8 != 0 ||
+                rate is not (176400 or 352800 or 705600))
+                throw new NotSupportedException("DoP 需要双声道 DSD64、128 或 256，且采样按字节对齐");
+            WaveFormat = new WaveFormat(rate, 16, 2);
+            Length = ((_header.SampleCount + 15) / 16) * 4;
+            Position = (long)Math.Round(start.TotalSeconds * rate) * 4;
+        }
+        catch { _file.Dispose(); throw; }
+    }
+
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        int frames = (int)Math.Min(count / 4, (Length - Position) / 4);
+        int order = _header.BitsPerSample;
+        for (int i = 0; i < frames; i++, _frame++)
+        {
+            long block = _frame / 2048;
+            if (block != _loaded)
+            {
+                _file.Position = _header.DataOffset + block * _block.Length;
+                _file.ReadExactly(_block);
+                _loaded = block;
+            }
+            int index = (int)(_frame % 2048) * 2;
+            bool pair = (_frame + 1) * 16 <= _header.SampleCount;
+            for (int channel = 0; channel < 2; channel++, index += 4096)
+            {
+                buffer[offset++] = DsfHeader.ToMsb(_block[index], order);
+                buffer[offset++] = pair ? DsfHeader.ToMsb(_block[index + 1], order) : DopOutput.Silence;
+            }
+        }
+        return frames * 4;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _file.Dispose();
+        base.Dispose(disposing);
+    }
+}

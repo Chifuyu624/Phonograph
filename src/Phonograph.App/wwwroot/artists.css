@@ -1,0 +1,42 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#artistEditor {width:min(490px,92vw)}
+#artistEditor[open] {display:flex;flex-direction:column;height:min(590px,88vh)}
+#artistEditor h2 {flex:none;margin:0 0 7px}
+#artistEditor .artist-context {display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-dim)}
+#artistCount {margin-left:auto;white-space:nowrap}
+#artistModes {margin-top:14px}
+#artistPicks:empty,#artistStatus:empty {display:none}
+#artistEditor .tag-filter {margin-top:14px}
+#artistEditor .tag-option {width:100%;font-size:14px}
+#artistEditor .tag-option .art {width:36px}
+#artistEditor .tag-option strong {text-align:left}
+#artistChoices input {appearance:none;border:1.5px solid var(--text-faint);border-radius:50%;width:18px;height:18px;
+  margin:0;display:grid;place-items:center}
+#artistChoices input:checked {border-color:var(--accent);background:var(--accent)}
+#artistChoices input:checked::after {content:"";width:4px;height:8px;border:solid var(--accent-text);border-width:0 2px 2px 0;
+  transform:translateY(-1px) rotate(45deg)}
+#artistChoices .tag-option:hover input {border-color:var(--accent)}
+@media(forced-colors:active) {
+  #artistChoices input {appearance:auto}
+  #artistChoices input:checked::after {display:none}
+}
+#artistChoices .artist-new {color:var(--accent)}
+.artist-new i {width:36px;height:36px;display:grid;place-items:center;background:var(--accent-soft);border-radius:50%}
+#artistChoices .artist-new strong {flex:1}
+#artistStatus {color:var(--text-dim);font-size:13px;margin-top:10px;overflow-wrap:anywhere;line-height:1.5}
+#artistEditor .tag-footer {margin-top:12px;border-top:1px solid var(--border);padding-top:15px}
+#artistCancel {margin-left:auto}
+#artistEditor.renaming {height:auto}
+#artistEditor.renaming .tag-filter>svg {display:none}
+#artistEditor.renaming .tag-footer {border:none;padding-top:3px}
+#songArtist,.hero .album-by {max-width:100%}
+#songArtist {font-size:15px;gap:7px}
+#songArtist svg {width:13px;height:13px;flex:none}
+.hero .album-by span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-height:580px) {
+  #artistEditor {padding:14px 18px}
+  #artistEditor h2 {margin:0 0 4px}
+  #artistEditor :is(#artistModes,#artistChoices,.tag-filter,.tag-footer,#artistPicks) {margin-top:8px}
+  #artistPicks {max-height:33px}
+  #artistEditor .tag-footer {padding-top:9px}
+}
