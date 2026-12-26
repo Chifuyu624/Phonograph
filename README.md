@@ -50,7 +50,7 @@
 
 ## 反馈与联系
 
-欢迎用中文或英文在 [Issues](https://github.com/Chifuyu624/Phonograph/issues/new/choose) 反馈问题。播放异常请注明版本、输出方式、设备、文件格式和复现步骤。遇到爆音请先停止播放，无需反复尝试。
+欢迎用您的语言在 [Issues](https://github.com/Chifuyu624/Phonograph/issues/new/choose) 反馈问题。播放异常请注明版本、输出方式、设备、文件格式和复现步骤。遇到爆音请先停止播放，无需反复尝试。
 
 发现翻译有歧义或文字被截断，欢迎[反馈界面翻译](https://github.com/Chifuyu624/Phonograph/issues/new?template=translation.md)，写下所在页面、界面语言和原文即可。
 
