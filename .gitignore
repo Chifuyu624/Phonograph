@@ -1,5 +1,6 @@
 # Build, restore and editor state
 .work/
+/Phonograph/
 **/bin/
 **/obj/
 .vs/

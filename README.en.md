@@ -12,7 +12,7 @@ Phonograph is a free Windows player for your local music collection. Browse albu
 
 ## Getting started
 
-1. On 64-bit Windows 10 or 11, install the .NET 10 SDK and PowerShell 7. Run `pwsh -File .\build.ps1` at the repository root, then open the printed path to `Phonograph.exe`. If prompted, install [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).
+1. On Windows 10 or 11 x64, extract the entire source archive and run [Build-Phonograph.cmd](Build-Phonograph.cmd). The first build needs internet access. If needed, the script downloads the .NET 10 SDK from Microsoft (~290 MiB), checks its digest and extracts it locally under `.work`. Open `Phonograph\Phonograph.exe` when ready. If prompted, install [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). See [build instructions](BUILDING.md) and [release notes](CHANGELOG.md).
 2. Choose English in the menu below the button on the welcome screen. You can change it later under **Settings → Appearance → Display language** (设置 → 外观 → 界面语言). Simplified Chinese, Traditional Chinese, Japanese and Korean are also available. Earlier test versions may lack language selection and source analysis.
 3. Select **Add music folder**. Try a small folder first. A fresh profile starts in WASAPI shared mode at 25% volume with DSD converted to PCM.
 4. Click the output mode in the bottom bar to change devices. The player is a 32-bit application and requires a compatible ASIO driver. For DoP, check your DAC’s capabilities and turn down the physical amplifier first. Use hardware volume control during passthrough.

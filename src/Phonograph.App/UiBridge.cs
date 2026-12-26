@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
@@ -389,6 +390,8 @@ namespace Phonograph.App
 
             Post("init", new JsonObject
             {
+                ["appVersion"] = typeof(UiBridge).Assembly
+                    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0],
                 ["lyricsFolder"] = cfg.LyricsFolder,
                 ["collection"] = collection,
                 ["tagMerges"] = TagMergeJson(),

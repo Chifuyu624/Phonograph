@@ -2,6 +2,14 @@
 
 ## 快速开始
 
+1. 在 Windows 10 或 11 x64 上把源码完整解压到可写的短路径，例如 `D:\Apps\Phono`。请勿在压缩包内运行。首次构建建议预留 4 GB 空间。
+2. 双击 `Build-Phonograph.cmd`。可使用系统自带的 64 位 Windows PowerShell 5.1 或 PowerShell 7。脚本优先使用现有的 .NET 10 SDK，如有需要，会下载微软官方 x64 SDK 10.0.405 到 `.work`，并与[微软发布清单](https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/10.0/releases.json)的 SHA-512 校验值比对。还需访问 NuGet 和 Xiph 下载依赖。无需管理员权限。
+3. 构建成功后会打开 `Phonograph` 目录。请保留整个目录，双击其中的 `Phonograph.exe`。以后直接启动播放器即可。默认包含音源分析和手动听感，自动听感分析需要另备模型。
+
+如果已有同名输出目录，脚本会停止，防止覆盖。更新请用新目录。若系统限制脚本执行，请遵循电脑的安全策略，或在允许构建的环境中使用下方命令。下载失败请检查网络，校验失败请核对官方原件。不要跳过校验。构建阶段不扫描曲库，也不会自动播放音乐。
+
+## 开发与验证
+
 使用 Windows 10 或 11 x64、[.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0)、[PowerShell 7 x64](https://github.com/PowerShell/PowerShell) 和 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。测试另需 [Node.js 22 或更新版本](https://nodejs.org/)。在仓库根目录运行以下命令。
 
 ```powershell
@@ -40,6 +48,8 @@ pwsh -File dev-source-check/verify.ps1 -Exe .\.work\build-EXAMPLE\Phonograph\sou
 测试向量含高频信号和故意损坏的样本，请勿播放或导入日常曲库。设备兼容性和实际听感需要另外验证。
 
 ## English
+
+For a local build, extract the source archive into a short, writable path on Windows x64 and run `Build-Phonograph.cmd`. Windows PowerShell 5.1 or PowerShell 7 works. Allow around 4 GB of free space. The script can fetch a pinned local SDK from Microsoft and restore dependencies from NuGet and Xiph. It opens the completed `Phonograph` directory. Keep it together and launch `Phonograph.exe`. Build upgrades in a fresh folder. Respect local script execution policies.
 
 Use x64 Windows 10 or 11, x64 .NET 10 SDK, PowerShell 7 and WebView2 Runtime. Install Node.js 22+ for tests. Run `pwsh -NoProfile -File .\build.ps1 -Verify` from the repository root. Omit `-Verify` to build without tests. The first build restores NuGet packages and verifies the official FLAC archive before extracting the Win32 and Win64 libraries. The script prints the executable path at the end.
 

@@ -1,16 +1,24 @@
-#requires -Version 7.0
+#requires -Version 5.1
 # SPDX-License-Identifier: GPL-3.0-only
 # Local development build. No packaging, playback, account access or publishing.
 [CmdletBinding()]
 param(
     [switch]$Verify,
     [switch]$Offline,
+    [switch]$LocalPlayer,
     [string]$FlacArchive,
     [string]$ModelDirectory,
     [string]$ProjectUrl
 )
 $ErrorActionPreference = 'Stop'
-if (!$IsWindows -or ![Environment]::Is64BitProcess) { throw 'Use 64-bit PowerShell 7 on Windows.' }
+if ($env:OS -ne 'Windows_NT' -or ![Environment]::Is64BitProcess) { throw 'Use 64-bit PowerShell on Windows.' }
+if ($PSVersionTable.PSEdition -eq 'Desktop') {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+}
+if ($LocalPlayer -and (Test-Path -LiteralPath "$PSScriptRoot\Phonograph")) {
+    throw 'Phonograph already exists. Use a fresh source directory to build another copy.'
+}
 if ((& dotnet --version) -notlike '10.*') { throw 'Use the x64 .NET 10 SDK.' }
 if ($Verify -and !(Get-Command node -ErrorAction SilentlyContinue)) { throw 'Verification requires Node.js 22+.' }
 if ($ProjectUrl -and $ProjectUrl -notmatch '^https://github\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+/?$') {
@@ -25,7 +33,11 @@ $app = Join-Path $build 'Phonograph'
 $flacHash = '53f1500f0d6e7c61379d7fee50d4a9f7f504c650009506d9ba015530d76c0dde'
 if (!(Test-Path -LiteralPath $FlacArchive -PathType Leaf)) {
     if ($Offline -or $PSBoundParameters.ContainsKey('FlacArchive')) { throw "Missing FLAC archive: $FlacArchive" }
-    Invoke-WebRequest -Uri 'https://downloads.xiph.org/releases/flac/flac-1.5.0-win.zip' -OutFile $FlacArchive
+    $temporary=Join-Path $build 'download.zip'
+    $null=New-Item -ItemType Directory -Path $build -Force
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://downloads.xiph.org/releases/flac/flac-1.5.0-win.zip' -OutFile $temporary
+    if ((Get-FileHash -LiteralPath $temporary).Hash -ne $flacHash) { throw 'FLAC download verification failed.' }
+    Copy-Item -LiteralPath $temporary -Destination $FlacArchive
 }
 if ((Get-FileHash -LiteralPath $FlacArchive -Algorithm SHA256).Hash -ne $flacHash) {
     throw 'Unexpected FLAC 1.5.0 archive. Check the upstream checksum and download again.'
@@ -43,11 +55,13 @@ if ($ModelDirectory) {
         throw 'Incomplete model manifest.'
     }
 }
-$opts=@('-c','Release','-m:1','-v:minimal','-p:UseSharedCompilation=false','-p:InformationalVersion=0.1.0-gpl-dev')
+$opts=@('-c','Release','-m:1','-v:minimal','-p:UseSharedCompilation=false','-p:DebugType=none')
 if ($ProjectUrl) { $opts += "-p:PhonographProjectUrl=$ProjectUrl" }
 if ($Offline) {
     $cache = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $HOME '.nuget\packages' }
     $opts+=@('--source',$cache,'-p:NuGetAudit=false')
+} elseif ($LocalPlayer) {
+    $opts+=@('--source','https://api.nuget.org/v3/index.json')
 }
 
 function Install-FlacForBuild([string]$Output, [string]$Bits) {
@@ -81,6 +95,7 @@ if ($ModelDirectory) {
 foreach ($file in 'LICENSE','THIRD_PARTY.md') {
     Copy-Item -LiteralPath "$PSScriptRoot\$file" -Destination $app
 }
+& "$PSScriptRoot\build\notices.ps1" -BuildRoot $build -Output $app
 if ($Verify) {
     $testArgs=@()
     if ($ModelDirectory) { $testArgs=@('--analysis',$app) }
@@ -97,5 +112,11 @@ if ($Verify) {
     if (!$scripts.Count) { throw 'No JavaScript tests found.' }
     & node --test @scripts
     if ($LASTEXITCODE) { throw 'JavaScript tests failed.' }
+}
+if ($LocalPlayer) {
+    $destination=Join-Path $PSScriptRoot 'Phonograph'
+    # Publish the fresh build only after successful verification. Never merge with an existing player.
+    [IO.Directory]::Move($app,$destination)
+    $app=$destination
 }
 Write-Output "$app\Phonograph.exe"

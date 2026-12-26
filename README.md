@@ -29,7 +29,9 @@
 
 ## 从源码开始
 
-在 64 位 Windows 上，安装 .NET 10 SDK 和 PowerShell 7，在项目根目录运行 `pwsh -File .\build.ps1`。脚本会恢复依赖，完成后打印程序路径。音源分析随默认构建提供，听感模型可按需另行安装。详见[构建指南](BUILDING.md)。
+在 Windows 10 或 11 x64 上，先解压全部文件，再双击 [Build-Phonograph.cmd](Build-Phonograph.cmd)。首次构建需要联网。缺少 .NET 10 SDK 时，脚本会从微软下载约 290 MiB，校验后解压到项目里的 `.work`，无需全局安装。完成后打开 `Phonograph` 目录里的 `Phonograph.exe`。
+
+音源分析随默认构建提供，自动听感分析需单独准备模型。详见[构建指南](BUILDING.md)和[版本说明](CHANGELOG.md)。
 
 ## 第一次运行
 

@@ -11,7 +11,6 @@
     <SelfContained>false</SelfContained>
     <UseWPF>true</UseWPF>
     <AssemblyName>Phonograph</AssemblyName>
-    <InformationalVersion Condition="'$(InformationalVersion)' == ''">0.1.0-gpl-dev</InformationalVersion>
     <!-- Public contact used by the online catalog clients. Forks can override this at build time. -->
     <PhonographProjectUrl Condition="'$(PhonographProjectUrl)' == ''">https://github.com/Chifuyu624/Phonograph</PhonographProjectUrl>
     <RootNamespace>Phonograph.App</RootNamespace>

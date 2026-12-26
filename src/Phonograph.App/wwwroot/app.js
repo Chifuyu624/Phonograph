@@ -1086,6 +1086,10 @@
     if (type==='lyrics' && data.source)data.source=tr(data.source);
     switch(type){
       case 'init': {
+        if(data.appVersion){
+          $('appVersion').textContent='Phonograph '+data.appVersion;
+          $('appVersion').hidden=false;
+        }
         state.fromCache=data.fromCache;
         state.sourceCheck=data.sourceCheck===true;
         $('librarySourceCheck').hidden=$('songSourceCheck').hidden=!state.sourceCheck;

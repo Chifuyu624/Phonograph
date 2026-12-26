@@ -1,8 +1,8 @@
 Phonograph — Windows component notices
 
 The player, listening analysis worker and source analyzer use Microsoft .NET.
-See NET.txt, THIRD-PARTY-NOTICES.TXT, WindowsDesktop.txt and the notices in
-the analysis/licenses directory. Some Windows binaries have separate terms.
+See NET.txt, THIRD-PARTY-NOTICES.TXT, WindowsDesktop.txt and, if included,
+the notices in analysis/licenses. Some Windows binaries have separate terms.
 
 Microsoft lists the applicable Windows runtime exceptions at
 https://github.com/dotnet/core/blob/main/license-information-windows.md
@@ -22,3 +22,8 @@ https://github.com/microsoft/CsWinRT
 
 The WebView2 SDK notices are in WebView2.txt and WebView2-Notice.txt.
 The WebView2 browser runtime is installed separately.
+
+NAudio 2.2.1 and its modules: Copyright (c) Mark Heath 2023. The upstream
+MIT notice (Copyright 2020 Mark Heath) is reproduced in NAudio.txt.
+Each libFLAC directory contains COPYING.Xiph for the included library.
+Package versions used in this build are listed in components.txt.
