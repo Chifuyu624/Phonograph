@@ -4,7 +4,7 @@
 
 Phonograph is a free Windows player for your local music collection. Browse albums, build playlists and switch between WASAPI shared, WASAPI exclusive and ASIO from the playback bar. Compatible DACs can also play DSD over PCM (DoP).
 
-**Currently in private testing.** This repository hosts the project overview and [issue tracker](https://github.com/Chifuyu624/Phonograph/issues). There is no public download or source release yet.
+**Currently in private testing.Distribution of new ASIO-enabled test builds is paused pending license confirmation.** This repository hosts the project overview and [issue tracker](https://github.com/Chifuyu624/Phonograph/issues). There is no public download or source release yet.
 
 ![English welcome screen with the music folder button and language selector](docs/welcome-en.png)
 
