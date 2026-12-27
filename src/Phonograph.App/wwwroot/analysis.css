@@ -6,6 +6,7 @@
 #analysisProgress::-webkit-progress-bar {background:var(--bg-active)}
 #analysisProgress::-webkit-progress-value {background:var(--accent)}
 #analysisMessage,#analysisFailures {margin:10px 0 0;font-size:12px;color:var(--text-dim)}
+#analysisRuntime {margin-top:6px;padding:4px 0;font-size:13px}
 #analysisFailures summary {cursor:pointer}
 #analysisFailures ul {padding:0;margin:6px 0 0;max-height:136px;overflow:auto;overflow-wrap:anywhere}
 #analysisFailures li {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0}

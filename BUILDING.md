@@ -36,6 +36,8 @@ pwsh -NoProfile -File .\build.ps1 -Verify -ModelDirectory C:\deps\phonograph-mod
 
 ## Windows 启动器验证版
 
+rc.2 的两个 Windows ZIP 由本节命令生成。[源码索引](SOURCES.md)列出依赖版本和来源。启动器包不含第三方安装程序。缺少 [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) 时，按启动页提示在浏览器下载并运行安装程序。完整版的 ONNX Runtime 使用 [Visual C++ x64](https://aka.ms/vc14/vc_redist.x64.exe)，缺少时听感设置中会显示入口。两者都需要使用者自行确认安装。
+
 在 x64 Windows 下使用 `pwsh -NoProfile -File .\build.ps1 -WindowsPackage -Verify`。可按上文指定模型目录。使用系统 .NET Framework 4.8 的 C# 编译器生成启动器。开发机的 NuGet 缓存请使用英文短路径。如果源码放在中文路径，双击构建会优先改用当前用户的 `%LOCALAPPDATA%\Phonograph\BuildCache\packages`。普通双击构建仍用于自己在本机生成自包含播放器。
 
 保留整个输出文件夹，打开顶层 `Phonograph.exe`。请先退出旧版。用 `Test-Phonograph.cmd` 测试时会把测试资料、日志和运行时放在 `player\test-profile` 内。常规启动使用当前用户的数据。两种模式都需要另行安装的 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。

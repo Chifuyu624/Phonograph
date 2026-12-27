@@ -21,8 +21,15 @@ title: "[问题] "
 
 ### 运行环境 / Environment
 
-- Phonograph 版本（见使用说明） / App version
+- Phonograph 版本（设置 → 高级 → 关于） / App version (Settings → Advanced → About)
+- 下载的文件名或自行编译 / Archive name or local build
 - Windows 版本 / Windows version
+
+### 如果无法启动或分析 / Startup or analysis issues
+
+- 卡在哪一步 / Last step reached
+- 提示的组件与错误文字 / Component and error message
+- 首次使用还是更新后出现 / First launch or after an update
 
 ### 如果和播放有关 / Playback issues only
 

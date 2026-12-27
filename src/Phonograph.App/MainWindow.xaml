@@ -9,8 +9,9 @@
         WindowStartupLocation="CenterScreen">
   <Grid Background="{Binding Background,RelativeSource={RelativeSource AncestorType=Window}}">
     <!-- Render the mark before the browser process exists. WebView2 owns a child HWND. -->
-    <StackPanel x:Name="StartupMark" Orientation="Horizontal" HorizontalAlignment="Center"
-                VerticalAlignment="Center" IsHitTestVisible="False" UseLayoutRounding="True">
+    <StackPanel x:Name="StartupMark" HorizontalAlignment="Center"
+                VerticalAlignment="Center" UseLayoutRounding="True">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
       <Border Width="54" Height="54" CornerRadius="16">
         <Border.Background>
           <LinearGradientBrush StartPoint="0.15,0" EndPoint="0.85,1">
@@ -29,6 +30,30 @@
       <TextBlock x:Name="StartupTitle" Text="Phonograph" Margin="15,0,0,1" VerticalAlignment="Center"
                  FontFamily="Segoe UI" FontSize="32" FontWeight="Bold" Foreground="#1D1D1F"
                  TextOptions.TextFormattingMode="Display"/>
+      </StackPanel>
+      <StackPanel x:Name="WebPrerequisite" Visibility="Collapsed" Width="490" Margin="0,27,0,0">
+        <TextBlock x:Name="WebTitle" HorizontalAlignment="Center" FontSize="19" FontWeight="SemiBold"
+                   Foreground="{Binding Foreground,ElementName=StartupTitle}"/>
+        <TextBlock x:Name="WebHint" Margin="12,9,12,20" FontSize="14" LineHeight="22" TextWrapping="Wrap"
+                   TextAlignment="Center" Opacity=".82" Foreground="{Binding Foreground,ElementName=StartupTitle}"/>
+        <Button x:Name="GetWeb" Click="DownloadWeb" HorizontalAlignment="Center" Padding="20,10"
+                Foreground="White" Background="#CE204A" FontSize="14" Cursor="Hand">
+          <Button.Template>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="Pill" CornerRadius="9" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center"/>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Pill" Property="Background" Value="#AF173D"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Pill" Property="BorderBrush" Value="White"/><Setter TargetName="Pill" Property="BorderThickness" Value="2"/></Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Button.Template>
+        </Button>
+        <TextBox x:Name="WebDownloadLink" IsReadOnly="True" Background="Transparent" BorderThickness="0"
+                 HorizontalAlignment="Center" Margin="0,12,0,0" Opacity=".75" FontSize="12"
+                 Foreground="{Binding Foreground,ElementName=StartupTitle}"/>
+      </StackPanel>
     </StackPanel>
     <wv2:WebView2 x:Name="Web" Visibility="Hidden"/>
   </Grid>

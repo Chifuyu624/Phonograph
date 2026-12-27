@@ -18,7 +18,7 @@ see the applicable Windows SDK terms.
 https://aka.ms/WinSDKLicenseURL
 https://learn.microsoft.com/en-us/legal/windows-sdk/redist
 
-See CsWinRT.txt for the embedded MIT C#/WinRT projection. SDK metadata is
+See CsWinRT.txt and CsWinRT-Notice.txt for the embedded C#/WinRT code. SDK metadata is
 used at build time only. No SDK projection DLLs are shipped.
 https://github.com/microsoft/CsWinRT
 

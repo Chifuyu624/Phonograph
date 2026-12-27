@@ -17,6 +17,8 @@ The app can query [LRCLIB](https://lrclib.net/developers/terms), [MusicBrainz](h
 
 ## Redistribution
 
+For matching source locations and exact component versions see [SOURCES.md](SOURCES.md). Windows archives include notices in player/licenses and each libFLAC directory. The optional worker has its own licenses directory. For the separate data files in the full edition see player/analysis/models/README.md and LICENSE.txt. Source-tree links below and in the table above are relative to the project source archive.
+
 The build script creates a local development directory. Before distributing binaries, review all components in that specific build, applicable exceptions and third-party terms. Provide the matching complete corresponding source, including build scripts, in a way allowed by GPLv3 §6. Include applicable license texts and notices and preserve recipients' rights. See the [limited Windows permission](WINDOWS-PERMISSION.txt) under GPLv3 §7. It grants no permission to redistribute third-party files.
 
 The [C#/WinRT](https://github.com/microsoft/CsWinRT) 2.3.1 generator and embedded runtime are MIT licensed. Windows SDK metadata is a build input. The generated media projection is built locally. The launcher build uses framework-dependent app hosts and excludes the Microsoft .NET and Windows Desktop runtimes and SDK projections. Do not package any runtime cache, user profile or offline dependency folder.

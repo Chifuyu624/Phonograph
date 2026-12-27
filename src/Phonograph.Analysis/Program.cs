@@ -3,6 +3,7 @@
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 
@@ -28,6 +29,15 @@ internal static class Program
             foreach (var name in new[] { "onnxruntime.dll", "onnxruntime_providers_shared.dll" })
                 if (!File.Exists(Path.Combine(AppContext.BaseDirectory, name)))
                     throw new FileNotFoundException($"缺少分析组件 {name}，请重新完整解压播放器。");
+            // Probe from the x64 worker. A registry or System32 check in the
+            // 32-bit player could report a working x86 CRT instead.
+            var missing = RuntimeProbe.FirstMissing(LoadRuntime);
+            if (missing != null)
+            {
+                Console.Error.WriteLine("Missing x64 runtime component " + missing);
+                Console.WriteLine("missing-vc-x64");
+                return 3;
+            }
             using var models = new Models();
             Console.WriteLine("ready-v1");
             while (Console.ReadLine() is { } request)
@@ -57,6 +67,14 @@ internal static class Program
             Console.Error.WriteLine(ex.GetType().Name + " " + ex.Message);
             return 2;
         }
+    }
+
+    private static bool LoadRuntime(string name)
+    {
+        var flags = DllImportSearchPath.System32 | DllImportSearchPath.ApplicationDirectory;
+        if (!NativeLibrary.TryLoad(name, typeof(Program).Assembly, flags, out var handle)) return false;
+        NativeLibrary.Free(handle);
+        return true;
     }
 }
 

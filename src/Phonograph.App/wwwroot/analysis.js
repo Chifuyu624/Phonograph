@@ -6,6 +6,8 @@ function createListeningAnalysis({state,cmd,byPath,toast,changed}) {
   const run=$('analysisRun'),auto=$('analysisAuto'),status=$('analysisStatus');
   const progress=$('analysisProgress'),detail=$('analysisDetail'),failures=$('analysisFailures');
   const retry=$('analysisRetry'),list=failures.querySelector('ul'),errors=new Map();
+  const runtime=$('analysisRuntime');
+  runtime.onclick=()=>{if(!runtime.hidden)cmd('getAnalysisRuntime');};
   const autoKey='phonograph.analysis.auto';
   let id=0,phase='checking',done=0,total=0,silent=true;
   try {auto.checked=localStorage.getItem(autoKey)==='on';} catch {}
@@ -85,6 +87,8 @@ function createListeningAnalysis({state,cmd,byPath,toast,changed}) {
     progress.max=Math.max(1,total);
     progress.value=done;
     const message=$('analysisMessage');
+    runtime.hidden=phase!=='error'||d.dependency!=='vc-x64';
+    if(!runtime.hidden)runtime.textContent=tr("从微软下载 Visual C++ x64");
     message.textContent=d.message || (d.available===false?tr("未找到 64 位分析组件，仍可手动标记听感。"):'');
     message.hidden=!message.textContent;
     auto.disabled=d.available===false;

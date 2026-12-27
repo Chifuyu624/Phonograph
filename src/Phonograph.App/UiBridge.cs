@@ -253,6 +253,9 @@ namespace Phonograph.App
                 case "modelSettings": case "modelAsk": case "modelCancel": case "modelStatus":
                     HandleModelCommand(cmd, msg);
                     break;
+                case "getAnalysisRuntime":
+                    if (_analysis.NeedsVisualCpp) RuntimeDownloads.OpenVisualCpp();
+                    break;
                 case "analysis":
                     _analysis.Request(_svc.Library.Tracks.Select(t => t.Path),
                         msg["action"]?.GetValue<string>(), msg["auto"]?.GetValue<bool>() == true,

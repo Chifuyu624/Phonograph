@@ -27,6 +27,8 @@ internal sealed class ListeningAnalysis : IDisposable
     private Task _pending = Task.CompletedTask;
     private int _generation;
     private bool _running;
+    private int _needsVisualCppAt = -1;
+    internal bool NeedsVisualCpp => Volatile.Read(ref _needsVisualCppAt) == _generation;
     internal ListeningAnalysis(string profile, string appDir, Action<JsonObject> post, Action<string> log)
     {
         // Bump the cache namespace when changing models or the feature pipeline.
@@ -58,6 +60,14 @@ internal sealed class ListeningAnalysis : IDisposable
                 finally { _serial.Release(); }
             }
             catch (Exception) when (token.IsCancellationRequested) { }
+            catch (MissingVisualCppException)
+            {
+                if (id != Volatile.Read(ref _generation)) return;
+                _log("听感分析需要 Microsoft Visual C++ x64 运行库");
+                Volatile.Write(ref _needsVisualCppAt, id);
+                _post(new JsonObject { ["phase"] = "error", ["id"] = id, ["dependency"] = "vc-x64",
+                    ["message"] = "听感分析需要 Visual C++ x64 运行库。请运行下载的安装程序，再点重试。播放不受影响。" });
+            }
             catch (Exception ex)
             {
                 _log("本地分析中断 " + ex.GetType().Name + " " + ex.Message);
@@ -226,6 +236,14 @@ internal sealed class ListeningAnalysis : IDisposable
         Report(IdlePhase());
     }
 
+    internal sealed class MissingVisualCppException : Exception { }
+
+    internal static void CheckStartup(string response)
+    {
+        if (response == "missing-vc-x64") throw new MissingVisualCppException();
+        if (response != "ready-v1") throw new InvalidOperationException("分析组件未就绪");
+    }
+
     // A persistent, low-priority x64 subprocess isolates native models from x86 ASIO.
     // No shell or command-line paths. stdin EOF also ends the worker on parent exit.
     private sealed class Worker : IDisposable
@@ -250,8 +268,7 @@ internal sealed class ListeningAnalysis : IDisposable
             process.Start();
             _kill = _token.Register(() => Kill(process));
             process.BeginErrorReadLine();
-            if (await process.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(60), _token) != "ready-v1")
-                throw new InvalidOperationException("分析组件未就绪");
+            CheckStartup(await process.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(60), _token));
         }
 
         public async Task<(Scores, string)> Analyze(string path)

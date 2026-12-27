@@ -96,7 +96,8 @@ namespace Phonograph.App
                 string userDataDir = Path.Combine(AppServices.Instance.DataDir, "webview2");
                 Directory.CreateDirectory(userDataDir);
 
-                var env = await CoreWebView2Environment.CreateAsync(null, userDataDir);
+                var env = await CreateBrowserWhenReady(userDataDir);
+                if (env == null || !IsLoaded) return;
                 await Web.EnsureCoreWebView2Async(env);
 
                 var core = Web.CoreWebView2;
@@ -168,17 +169,6 @@ namespace Phonograph.App
                 core.Navigate("https://phonograph.local/index.html");
                 StartupLog.Write("已请求导航到 index.html");
             }
-            catch (WebView2RuntimeNotFoundException)
-            {
-                const string download = "https://developer.microsoft.com/microsoft-edge/webview2/";
-                if (MessageBox.Show("缺少 Microsoft Edge WebView2 运行时。安装后请重新打开播放器。\n\n现在前往微软下载页？",
-                    "Phonograph", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
-                {
-                    try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(download) { UseShellExecute = true }); }
-                    catch { MessageBox.Show(download, "WebView2"); }
-                }
-                Close();
-            }
             catch (Exception ex)
             {
                 StartupLog.Write("WebView2 初始化失败: " + ex);
@@ -188,6 +178,48 @@ namespace Phonograph.App
                     "Phonograph", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+
+        private async System.Threading.Tasks.Task<CoreWebView2Environment> CreateBrowserWhenReady(string userDataDir)
+        {
+            while (IsLoaded)
+            {
+                try
+                {
+                    var env = await CoreWebView2Environment.CreateAsync(null, userDataDir);
+                    WebPrerequisite.Visibility = Visibility.Collapsed;
+                    return env;
+                }
+                catch (WebView2RuntimeNotFoundException)
+                {
+                    if (WebPrerequisite.Visibility != Visibility.Visible) ShowWebPrerequisite();
+                    // Only inspect the local installation. Never download on a timer.
+                    do
+                    {
+                        await System.Threading.Tasks.Task.Delay(3000);
+                        if (!IsLoaded) return null;
+                        try
+                        {
+                            if (!string.IsNullOrEmpty(CoreWebView2Environment.GetAvailableBrowserVersionString())) break;
+                        }
+                        catch (WebView2RuntimeNotFoundException) { }
+                    } while (IsLoaded);
+                }
+            }
+            return null;
+        }
+
+        private void ShowWebPrerequisite()
+        {
+            UiLanguage.Use(UiLanguage.Preference(AppServices.Instance.DataDir));
+            WebTitle.Text = UiLanguage.T("需要 Microsoft Edge WebView2");
+            WebHint.Text = UiLanguage.T("请运行下载的安装程序。安装完成后，播放器会自动继续启动。");
+            GetWeb.Content = UiLanguage.T("从微软下载 WebView2");
+            WebDownloadLink.Text = RuntimeDownloads.WebView;
+            WebPrerequisite.Visibility = Visibility.Visible;
+            GetWeb.Focus();
+        }
+
+        private void DownloadWeb(object sender, RoutedEventArgs e) => RuntimeDownloads.OpenWebView();
 
         private async System.Threading.Tasks.Task RunScreenshotAsync()
         {

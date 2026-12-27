@@ -1,4 +1,10 @@
 {
+  "需要 Microsoft Edge WebView2": ["Microsoft Edge WebView2 is required", "需要 Microsoft Edge WebView2", "Microsoft Edge WebView2 が必要です", "Microsoft Edge WebView2가 필요합니다"],
+  "请运行下载的安装程序。安装完成后，播放器会自动继续启动。": ["Run the downloaded installer. Phonograph will open automatically when setup finishes.", "請執行下載的安裝程式。安裝完成後，播放器會自動繼續啟動。", "ダウンロードしたインストーラーを実行してください。完了するとプレーヤーが自動的に起動します。", "다운로드한 설치 파일을 실행하세요. 설치가 끝나면 플레이어가 자동으로 시작됩니다."],
+  "从微软下载 WebView2": ["Download WebView2 from Microsoft", "從微軟下載 WebView2", "Microsoft から WebView2 をダウンロード", "Microsoft에서 WebView2 다운로드"],
+  "无法打开浏览器，请手动访问以下地址。": ["Could not open your browser. Visit the address below.", "無法開啟瀏覽器，請手動前往以下網址。", "ブラウザーを開けません。以下のアドレスにアクセスしてください。", "브라우저를 열 수 없습니다. 아래 주소로 이동하세요."],
+  "从微软下载 Visual C++ x64": ["Download Visual C++ x64 from Microsoft", "從微軟下載 Visual C++ x64", "Microsoft から Visual C++ x64 をダウンロード", "Microsoft에서 Visual C++ x64 다운로드"],
+  "听感分析需要 Visual C++ x64 运行库。请运行下载的安装程序，再点重试。播放不受影响。": ["Mood analysis needs the Visual C++ x64 runtime. Run the downloaded installer, then select Retry. Playback is unaffected.", "聽感分析需要 Visual C++ x64 執行階段。請執行下載的安裝程式，再按重試。播放不受影響。", "曲調分析には Visual C++ x64 ランタイムが必要です。ダウンロードしたファイルを実行し、インストール後に再試行してください。再生は続けられます。", "분위기 분석에 Visual C++ x64 런타임이 필요합니다. 다운로드한 설치 파일을 실행한 후 다시 시도하세요. 재생은 계속할 수 있습니다."],
   "搜索": ["Search", "搜尋", "検索", "검색"],
   "关于 Phonograph": ["About Phonograph", "關於 Phonograph", "Phonograph について", "Phonograph 정보"],
   "可按 GNU GPL 第三版修改和再分发本程序。本程序不附带任何担保。": ["You may modify and redistribute this program under GNU GPL version 3 only. It comes with no warranty.", "可依 GNU GPL 第三版修改與再散布本程式。本程式不附帶任何擔保。", "本プログラムは GNU GPL バージョン 3 に従い、変更・再配布できます。保証はありません。", "이 프로그램은 GNU GPL 버전 3에 따라 수정 및 재배포할 수 있습니다. 어떠한 보증도 제공하지 않습니다."],

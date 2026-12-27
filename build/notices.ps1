@@ -80,6 +80,7 @@ foreach ($file in 'Microsoft.Windows.SDK.NET.dll','WinRT.Runtime.dll') {
 }
 $versions['Microsoft.Windows.CsWinRT']='2.3.1'
 Copy-Notice Microsoft.Windows.CsWinRT LICENSE "$licenses\CsWinRT.txt"
+Copy-Notice Microsoft.Windows.CsWinRT NOTICE.txt "$licenses\CsWinRT-Notice.txt"
 Copy-Item -LiteralPath "$PSScriptRoot\Windows-components.txt" -Destination $licenses
 if (Test-Path "$Output\analysis") {
     $extra="$Output\analysis\licenses"

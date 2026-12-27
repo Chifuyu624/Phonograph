@@ -4,20 +4,32 @@
 
 Phonograph is a free Windows player for your local music collection. Browse albums, build playlists and switch between WASAPI shared, WASAPI exclusive and ASIO from the playback bar. Compatible DACs can also play DSD over PCM (DoP).
 
-**Phonograph source code is licensed under the [GNU GPL version 3 only](LICENSE).** Contributions, translations and reproducible bug reports are welcome. Distribution of the previous ASIO-enabled test binaries remains paused. No public installer is available.
+**[Downloads and releases](https://github.com/Chifuyu624/Phonograph/releases)** · [Getting started](#getting-started) · [FAQ](#faq) · [Report an issue](https://github.com/Chifuyu624/Phonograph/issues/new/choose)
 
-[Build and test](BUILDING.md) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY.md) · [Report an issue](https://github.com/Chifuyu624/Phonograph/issues)
+Windows 10 / 11 x64 · Five interface languages · [GPLv3](LICENSE) · [Build guide](BUILDING.md) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY.md)
 
 ![English welcome screen with the music folder button and language selector](docs/welcome-en.png)
 
+## Which file should I download?
+
+Open **Assets** under the version you want on the [releases page](https://github.com/Chifuyu624/Phonograph/releases). Available files vary by release. The first release candidate, rc.1, contains source only.
+
+| Filename ending | Contents |
+| --- | --- |
+| **`-windows.zip`** | Playback, library, playlists, source analysis, manual mood tags and rule-based mixes. |
+| **`-windows-full.zip`** | Adds local CPU analysis for moods and genres using six [non-commercial models](src/Phonograph.Analysis/models/README.md). |
+| `-source.zip` | For a local build use [Build-Phonograph.cmd](Build-Phonograph.cmd). See [source locations](SOURCES.md) and [build instructions](BUILDING.md). |
+
 ## Getting started
 
-1. On Windows 10 or 11 x64, extract the entire source archive and run [Build-Phonograph.cmd](Build-Phonograph.cmd). The first build needs internet access. If needed, the script downloads the .NET 10 SDK from Microsoft (~290 MiB), checks its digest and extracts it locally under `.work`. Open `Phonograph\Phonograph.exe` when ready. If prompted, install [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). See [build instructions](BUILDING.md) and [release notes](CHANGELOG.md).
+1. Extract the entire Windows ZIP and open the **top-level Phonograph.exe**. Requires .NET Framework 4.8. If both .NET 10 desktop runtimes are missing, the launcher asks before downloading about 140 MiB from Microsoft. [Offline setup](BUILDING.md#windows-启动器验证版) is supported. If prompted for WebView2, download and run the installer. The player will continue automatically.
 2. Choose English in the menu below the button on the welcome screen. You can change it later under **Settings → Appearance → Display language** (设置 → 外观 → 界面语言). Simplified Chinese, Traditional Chinese, Japanese and Korean are also available. Earlier test versions may lack language selection and source analysis.
 3. Select **Add music folder**. Try a small folder first. A fresh profile starts in WASAPI shared mode at 25% volume with DSD converted to PCM.
 4. Click the output mode in the bottom bar to change devices. The player is a 32-bit application and requires a compatible ASIO driver. For DoP, check your DAC’s capabilities and turn down the physical amplifier first. Use hardware volume control during passthrough.
 
 ## Listening and organizing
+
+![Library with playlists, albums and recent tracks from a fictional collection](docs/library.png)
 
 - **Library.** Merge alternate artist and album names, assign artwork or select multiple tracks to correct artist credits. These changes stay in the local library. The original files remain untouched.
 - **Queue.** Play a track next or add it to the end. Drag songs to reorder them, or switch to playback history.
@@ -31,6 +43,16 @@ Ctrl-click two files, right-click and choose **Source analysis**. Overlay their 
 ![Spectrum of a synthetic DSD128 test signal showing a sharp drop near 21.5 kHz](docs/source-analysis-en.png)
 
 *The example uses a synthetic test signal.* Recordings and mastering filters can also produce sharp cutoffs. A cutoff alone cannot establish upsampling, and ultrasonic noise cannot establish native DSD. Analysis runs locally. Review file names and song details before sharing an exported report.
+
+## FAQ
+
+**Why does it ask for .NET?** The player uses x86 and the analyzers use x64. The launcher reuses installed desktop runtimes at 10.0.16 or a newer stable 10.0 patch, plus its private cache.
+
+**How do I upgrade?** Quit the old version, extract into a fresh folder and start normally to keep your library and settings. For a separate test profile use `Test-Phonograph.cmd`. Do not share a previously used folder.
+
+**Local mood analysis unavailable?** The standard archive supports manual tags. If the full version reports a missing Visual C++ x64 runtime, use the download button below the message, run Microsoft's installer and retry. Playback remains available.
+
+**Windows publisher prompt?** The executables are currently unsigned. Use the project releases page and compare the ZIP hash with the same release's SHA256SUMS.txt before running it.
 
 ## Network access and privacy
 

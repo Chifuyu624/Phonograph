@@ -8,6 +8,7 @@
     <None Update="Fixtures\seek-*.flac" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="..\Phonograph.Core\Phonograph.Core.csproj" />
     <Compile Include="..\Phonograph.App\ListeningAnalysis.cs" Link="ListeningAnalysis.cs" />
+    <Compile Include="..\Phonograph.Analysis\RuntimeProbe.cs" Link="RuntimeProbe.cs" />
     <Compile Include="..\Phonograph.App\ListeningStats.cs" Link="ListeningStats.cs" />
     <Compile Include="..\Phonograph.App\OnlineCatalog.cs" Link="OnlineCatalog.cs" />
     <Compile Include="..\Phonograph.App\LyricExport.cs" Link="LyricExport.cs" />

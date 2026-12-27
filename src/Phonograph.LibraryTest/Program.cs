@@ -10,6 +10,18 @@ void Check(bool condition, string name)
     Console.WriteLine("PASS " + name);
     passed++;
 }
+Phonograph.App.ListeningAnalysis.CheckStartup("ready-v1");
+Check(Phonograph.Analysis.RuntimeProbe.FirstMissing(_ => true) == null, "VC runtime present");
+foreach (var missing in new[] { "VCRUNTIME140.dll", "VCRUNTIME140_1.dll", "MSVCP140.dll", "MSVCP140_1.dll" })
+    Check(Phonograph.Analysis.RuntimeProbe.FirstMissing(n => n != missing) == missing, "detect missing " + missing);
+foreach (var reply in new[] { "missing-vc-x64", "invalid", null })
+{
+    Exception failure = null;
+    try { Phonograph.App.ListeningAnalysis.CheckStartup(reply); }
+    catch (Exception e) { failure = e; }
+    Check(reply == "missing-vc-x64" ? failure is Phonograph.App.ListeningAnalysis.MissingVisualCppException :
+        failure is InvalidOperationException, "distinguish dependency and protocol errors " + reply);
+}
 var a=new TrackInfo {Path="a"};
 var b=new TrackInfo {Path="b"};
 var c=new TrackInfo {Path="c"};

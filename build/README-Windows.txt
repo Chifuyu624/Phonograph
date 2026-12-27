@@ -1,8 +1,10 @@
-Phonograph · Windows x64 · 本地验证版
+Phonograph · Windows x64 · v0.1.0-rc.2
 
 解压整个文件夹。双击顶层 Phonograph.exe 启动，保留 player 子目录。
 普通启动会沿用当前用户的曲库和设置。测试空曲库请用 Test-Phonograph.cmd。
-请先退出旧版。需要 Windows 自带的 .NET Framework 4.8 和 WebView2 Runtime。
+请先退出旧版并解压到新目录。需要 .NET Framework 4.8 和 WebView2 Runtime。
+如果提示缺少 WebView2，点击下载并运行安装程序，装好后播放器将自动继续启动。
+完整版的听感分析另需 Visual C++ x64 运行库。出现提示时请安装后重试。
 
 启动器先检查 .NET 10 桌面运行时。播放器需要 x86，音源分析需要 x64。
 已有合适版本时直接使用。缺少组件时会先询问，再从微软下载到当前用户目录。
@@ -17,5 +19,7 @@ x64), asks before downloading missing files from Microsoft and accepts local
 ZIPs under offline. See BUILDING.md in the matching source for details.
 
 GPLv3 only. See LICENSE, WINDOWS-PERMISSION.txt, THIRD_PARTY.md and
-player/licenses. This local validation build is paired with its source.
+player/licenses. Source locations and build details are in SOURCES.md.
+If prompted, run the Microsoft WebView2 installer to continue startup.
+The optional mood worker uses the Microsoft Visual C++ x64 runtime.
 Runtime components obtained separately are subject to their own licenses.

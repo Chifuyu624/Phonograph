@@ -100,7 +100,7 @@ if ($ModelDirectory) {
     foreach ($name in $models.Keys) { Copy-Item -LiteralPath $models[$name] -Destination "$dest\$name" }
     Copy-Item -LiteralPath "$source\Phonograph.Analysis\models\README.md" -Destination $dest
 }
-foreach ($file in 'LICENSE','WINDOWS-PERMISSION.txt','THIRD_PARTY.md') {
+foreach ($file in 'LICENSE','WINDOWS-PERMISSION.txt','THIRD_PARTY.md','SOURCES.md') {
     Copy-Item -LiteralPath "$PSScriptRoot\$file" -Destination $app
 }
 & "$PSScriptRoot\build\notices.ps1" -BuildRoot $build -Output $app -WindowsPackage:$WindowsPackage

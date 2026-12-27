@@ -1,4 +1,15 @@
-# Phonograph v0.1.0-rc.1
+# Phonograph v0.1.0-rc.2
+
+Windows 10 / 11 x64 · Windows 预发布版
+
+- **开箱使用**　解压后打开顶层 Phonograph.exe。启动器复用本机 x86 和 x64 的 .NET 10 桌面运行时。只有用户确认后才会从微软下载缺失部分，支持[离线 ZIP](BUILDING.md#windows-启动器验证版)。
+- **缺少组件时**　缺 WebView2 可从启动页直接获取微软安装程序，装好后自动进入播放器。完整版缺少 Visual C++ x64 时会在听感设置中提示，不记为歌曲分析失败。普通播放与手动标记仍可用。
+- **测试和更新**　先退出旧版并解压到新目录。普通启动沿用当前用户的曲库和设置。Test-Phonograph.cmd 将试用资料与日志放在独立目录中。
+- **许可与依赖**　改用构建时生成的媒体控制接口。附上[有限的 Windows 组件许可](WINDOWS-PERMISSION.txt)、[依赖源码位置](SOURCES.md)与第三方声明。
+
+The Windows launcher now reuses installed .NET 10 desktop runtimes and asks before fetching missing files. Offline ZIP files are supported. Missing WebView2 and Visual C++ x64 dependencies have separate recovery instructions. Use Test-Phonograph.cmd for a separate profile. See [source locations](SOURCES.md), [Windows permission](WINDOWS-PERMISSION.txt) and [third-party notices](THIRD_PARTY.md).
+
+## Phonograph v0.1.0-rc.1
 
 首个开源候选版 · First open-source release candidate
 
