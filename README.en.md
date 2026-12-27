@@ -53,6 +53,8 @@ Optional mood analysis uses [Essentia Models](https://essentia.upf.edu/models.ht
 
 ## License
 
+The [limited GPLv3 section 7 permission](WINDOWS-PERMISSION.txt) concerns only the listed Microsoft components on Windows and code for which the granting authors hold the necessary rights. See [building on Windows](BUILDING.md).
+
 You may use, modify and redistribute Phonograph's own code under [GNU GPL version 3 only](LICENSE), without warranty. Third-party dependencies, optional data and trademarks have separate terms. This source release does not change the licensing status of earlier test packages.
 
 ASIO is a registered trademark of Steinberg Media Technologies GmbH.

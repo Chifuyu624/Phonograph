@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+/* See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission. */
 /* Keep the editor and actions still while the live preview grows or wraps. */
 #mixRequest {width:min(520px,92vw);height:min(496px,94vh);max-height:94vh}
 #mixRequest[open] {display:flex;flex-direction:column}

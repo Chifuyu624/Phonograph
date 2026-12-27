@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+/* See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission. */
 #songDetails,#listeningChart {width:min(520px,92vw);font-variant-numeric:tabular-nums}
 #songSourceCheck {margin-left:auto;background:transparent;min-height:29px;padding-inline:6px}
 #songSourceError {color:var(--accent);margin-top:0}

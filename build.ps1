@@ -1,11 +1,13 @@
 #requires -Version 5.1
 # SPDX-License-Identifier: GPL-3.0-only
-# Local development build. No packaging, playback, account access or publishing.
+# See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission.
+# Local builds only. No playback, account access or publishing.
 [CmdletBinding()]
 param(
     [switch]$Verify,
     [switch]$Offline,
     [switch]$LocalPlayer,
+    [switch]$WindowsPackage,
     [string]$FlacArchive,
     [string]$ModelDirectory,
     [string]$ProjectUrl
@@ -19,6 +21,7 @@ if ($PSVersionTable.PSEdition -eq 'Desktop') {
 if ($LocalPlayer -and (Test-Path -LiteralPath "$PSScriptRoot\Phonograph")) {
     throw 'Phonograph already exists. Use a fresh source directory to build another copy.'
 }
+if ($WindowsPackage -and $LocalPlayer) { throw 'Choose WindowsPackage or LocalPlayer.' }
 if ((& dotnet --version) -notlike '10.*') { throw 'Use the x64 .NET 10 SDK.' }
 if ($Verify -and !(Get-Command node -ErrorAction SilentlyContinue)) { throw 'Verification requires Node.js 22+.' }
 if ($ProjectUrl -and $ProjectUrl -notmatch '^https://github\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+/?$') {
@@ -29,7 +32,8 @@ $null = New-Item -ItemType Directory -Path $work -Force
 if (!$FlacArchive) { $FlacArchive = Join-Path $work 'flac-1.5.0-win.zip' }
 $source = Join-Path $PSScriptRoot 'src'
 $build = Join-Path $work ('build-' + [guid]::NewGuid().ToString('N'))
-$app = Join-Path $build 'Phonograph'
+$bundle = Join-Path $build 'Phonograph'
+$app = if ($WindowsPackage) { Join-Path $bundle 'player' } else { $bundle }
 $flacHash = '53f1500f0d6e7c61379d7fee50d4a9f7f504c650009506d9ba015530d76c0dde'
 if (!(Test-Path -LiteralPath $FlacArchive -PathType Leaf)) {
     if ($Offline -or $PSBoundParameters.ContainsKey('FlacArchive')) { throw "Missing FLAC archive: $FlacArchive" }
@@ -76,7 +80,11 @@ function Install-FlacForBuild([string]$Output, [string]$Bits) {
     Copy-Item -LiteralPath "$source\Phonograph.Core\libFLAC\COPYING.Xiph" -Destination $dir
 }
 function Build-Component([string]$Name,[string]$Rid,[string]$Output) {
-    & dotnet publish "$source\Phonograph.$Name" @opts --artifacts-path "$build\obj-$Name-$Rid" -r $Rid --self-contained true -o $Output
+    $publishOptions=@('--self-contained','true')
+    if ($WindowsPackage -and $Name -in 'App','Analysis','SourceCheck.Desktop') {
+        $publishOptions=@('--self-contained','false','-p:PublishSingleFile=false','-p:EnableCompressionInSingleFile=false')
+    }
+    & dotnet publish "$source\Phonograph.$Name" @opts --artifacts-path "$build\obj-$Name-$Rid" -r $Rid @publishOptions -o $Output
     if ($LASTEXITCODE) { throw "Build failed for $Name ($Rid)." }
     if ($Name -ne 'RequestTest') {
         $bits=if ($Rid -eq 'win-x86') {'32'} else {'64'}
@@ -92,11 +100,17 @@ if ($ModelDirectory) {
     foreach ($name in $models.Keys) { Copy-Item -LiteralPath $models[$name] -Destination "$dest\$name" }
     Copy-Item -LiteralPath "$source\Phonograph.Analysis\models\README.md" -Destination $dest
 }
-foreach ($file in 'LICENSE','THIRD_PARTY.md') {
+foreach ($file in 'LICENSE','WINDOWS-PERMISSION.txt','THIRD_PARTY.md') {
     Copy-Item -LiteralPath "$PSScriptRoot\$file" -Destination $app
 }
-& "$PSScriptRoot\build\notices.ps1" -BuildRoot $build -Output $app
+& "$PSScriptRoot\build\notices.ps1" -BuildRoot $build -Output $app -WindowsPackage:$WindowsPackage
+if ($WindowsPackage) {
+    & "$PSScriptRoot\build\launcher.ps1" -Bundle $bundle
+}
 if ($Verify) {
+    if ($WindowsPackage) {
+        & "$PSScriptRoot\dev-windows-package\verify.ps1"
+    }
     $testArgs=@()
     if ($ModelDirectory) { $testArgs=@('--analysis',$app) }
     foreach ($rid in 'win-x64','win-x86') {
@@ -119,4 +133,5 @@ if ($LocalPlayer) {
     [IO.Directory]::Move($app,$destination)
     $app=$destination
 }
+if ($WindowsPackage) { $app=$bundle }
 Write-Output "$app\Phonograph.exe"

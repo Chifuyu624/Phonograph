@@ -34,6 +34,23 @@ pwsh -NoProfile -File .\build.ps1 -Verify -ModelDirectory C:\deps\phonograph-mod
 
 脚本只复制清单内校验通过的文件。原件变动时先复核来源、许可与兼容性。仅带模型构建运行实际推理测试。默认模式不下载模型，也不生成听感工作进程。
 
+## Windows 启动器验证版
+
+在 x64 Windows 下使用 `pwsh -NoProfile -File .\build.ps1 -WindowsPackage -Verify`。可按上文指定模型目录。使用系统 .NET Framework 4.8 的 C# 编译器生成启动器。开发机的 NuGet 缓存请使用英文短路径。如果源码放在中文路径，双击构建会优先改用当前用户的 `%LOCALAPPDATA%\Phonograph\BuildCache\packages`。普通双击构建仍用于自己在本机生成自包含播放器。
+
+保留整个输出文件夹，打开顶层 `Phonograph.exe`。请先退出旧版。用 `Test-Phonograph.cmd` 测试时会把测试资料、日志和运行时放在 `player\test-profile` 内。常规启动使用当前用户的数据。两种模式都需要另行安装的 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
+
+启动器检查 x86 和 x64 两套 .NET 10 桌面运行时。已有 10.0.16 或更高的 10.0 正式补丁版本时优先使用系统安装。缺少时会先显示下载量和来源，确认后直接从微软下载，并对照[官方 SHA-512](https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/10.0/releases.json) 校验。常规缓存位于 `%LOCALAPPDATA%\Phonograph\dotnet\10.0.16`。无需管理员权限，不修改系统 PATH。私有缓存不会随系统自动更新，建议优先使用微软维护的系统安装。升级时一并复核锁定版本、网址、长度和哈希。
+
+离线准备时，将缺少架构的两个微软原始 ZIP 放到启动器同级的 `offline` 目录。不要提前解压或改名。
+
+| 架构 | 基础运行时 | 桌面组件 |
+| --- | --- | --- |
+| x86 | [dotnet-runtime-10.0.16-win-x86.zip](https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.16/dotnet-runtime-10.0.16-win-x86.zip) | [windowsdesktop-runtime-10.0.16-win-x86.zip](https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.16/windowsdesktop-runtime-10.0.16-win-x86.zip) |
+| x64 | [dotnet-runtime-10.0.16-win-x64.zip](https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.16/dotnet-runtime-10.0.16-win-x64.zip) | [windowsdesktop-runtime-10.0.16-win-x64.zip](https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.16/windowsdesktop-runtime-10.0.16-win-x64.zip) |
+
+运行 `dev-windows-package/verify.ps1` 默认仅离线测试。可加 `-ArchiveDirectory PATH` 测试四个原始 ZIP，或单独加 `-Download` 在临时目录从微软实际下载约 140 MiB。`-Dialog` 检查窗口取消。不要把 offline、已运行的目录或任何运行时缓存打入分发包。发布时复核[组件许可](THIRD_PARTY.md)，并同时提供与构建对应的源码。
+
 ## 测试与贡献
 
 `-Verify` 在 x86 和 x64 下运行曲库、格式、定位、队列和 DSD 数值测试，另有请求服务与 JavaScript 测试。测试使用模拟响应和合成信号，不打开播放设备。仓库内四份 FLAC 是[由数值序列生成的定位夹具](src/Phonograph.LibraryTest/Fixtures/generate.cjs)。
@@ -48,6 +65,8 @@ pwsh -File dev-source-check/verify.ps1 -Exe .\.work\build-EXAMPLE\Phonograph\sou
 测试向量含高频信号和故意损坏的样本，请勿播放或导入日常曲库。设备兼容性和实际听感需要另外验证。
 
 ## English
+
+Use `pwsh -NoProfile -File .\build.ps1 -WindowsPackage -Verify` for the local launcher variant. Use a short ASCII NuGet cache path. The .NET Framework 4.8 launcher checks for x86 and x64 .NET Desktop 10.0.16 or newer stable 10.0 patches and asks before downloading missing parts from Microsoft. The table above lists the exact files for an optional local `offline` folder. Prefer serviced system installations. Keep private caches, downloaded archives and test profiles out of distributions.
 
 For a local build, extract the source archive into a short, writable path on Windows x64 and run `Build-Phonograph.cmd`. Windows PowerShell 5.1 or PowerShell 7 works. Allow around 4 GB of free space. The script can fetch a pinned local SDK from Microsoft and restore dependencies from NuGet and Xiph. It opens the completed `Phonograph` directory. Keep it together and launch `Phonograph.exe`. Build upgrades in a fresh folder. Respect local script execution policies.
 

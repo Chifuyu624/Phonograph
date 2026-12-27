@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission.
 'use strict';
 
 function createSmartLists({state,genres,save,render,navigate,playlist,toast,esc,art,button,small,selectionBar,rows,empty,endSelection,openAnalysis,onMoodEdit}) {

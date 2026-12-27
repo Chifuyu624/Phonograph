@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission.
 namespace Phonograph.Audio
 {
     /// <summary>播放器状态。</summary>

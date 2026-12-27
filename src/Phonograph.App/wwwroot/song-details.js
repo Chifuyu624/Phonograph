@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission.
 'use strict';
 
 function createSongDetails({state,byPath,cmd,art,esc,genres,smart,covers,online,artistEditor}) {

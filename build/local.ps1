@@ -1,5 +1,6 @@
 ﻿#requires -Version 5.1
 # SPDX-License-Identifier: GPL-3.0-only
+# See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission.
 # Runs in a dedicated shell. Keep the SDK local, never install or modify the system.
 [CmdletBinding()]
 param([string]$SdkArchive,[string]$FlacArchive,[switch]$Offline,[string]$ModelDirectory)
@@ -19,7 +20,17 @@ $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
 $env:DOTNET_CLI_HOME=Join-Path $work 'home'
 $env:DOTNET_NOLOGO='1'
 $env:DOTNET_GENERATE_ASPNET_CERTIFICATE='false'
-if (!$Offline) { $env:NUGET_PACKAGES=Join-Path $work 'packages' }
+if (!$Offline) {
+    $env:NUGET_PACKAGES=Join-Path $work 'packages'
+    # The native projection generator cannot reliably read non-ASCII WinMD paths.
+    if ($env:NUGET_PACKAGES -match '[^\x00-\x7f]') {
+        $env:NUGET_PACKAGES=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Phonograph\BuildCache\packages'
+        if ($env:NUGET_PACKAGES -match '[^\x00-\x7f]') {
+            throw '请把源码解压至英文短路径，例如 D:\Apps\Phono。 / Extract to a short ASCII path.'
+        }
+        Write-Host "NuGet cache: $env:NUGET_PACKAGES"
+    }
+}
 if ($PSVersionTable.PSEdition -eq 'Desktop') {
     [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
     Add-Type -AssemblyName System.IO.Compression.FileSystem

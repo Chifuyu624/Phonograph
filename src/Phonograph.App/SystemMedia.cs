@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission.
 using System;
 using System.IO;
 using System.Windows;
@@ -51,7 +52,7 @@ namespace Phonograph.App
                 if (_controls == null)
                 {
                     var hwnd = new WindowInteropHelper(Window.GetWindow(_web)).Handle;
-                    _controls = SystemMediaTransportControlsInterop.GetForWindow(hwnd);
+                    _controls = Phonograph.WindowsMedia.WindowControls.GetForWindow(hwnd);
                     _controls.ButtonPressed += MediaButton;
                     _controls.PlaybackPositionChangeRequested += MediaSeek;
                     _controls.IsPlayEnabled = _controls.IsPauseEnabled = true;

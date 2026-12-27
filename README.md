@@ -70,6 +70,8 @@
 
 ## 许可
 
+Windows 构建适用 [GPLv3 第 7 条下的有限附加许可](WINDOWS-PERMISSION.txt)，范围仅限所列微软组件与有权授予许可的项目代码。[本地验证方式](BUILDING.md#Windows-启动器验证版)。
+
 Phonograph 的项目代码可按 [GNU GPL 第三版](LICENSE)使用、修改及再分发，不附带任何担保。第三方库、可选模型及商标适用各自的条款。源码许可不追溯更改历史试用包的授权状态。
 
 ASIO is a registered trademark of Steinberg Media Technologies GmbH.

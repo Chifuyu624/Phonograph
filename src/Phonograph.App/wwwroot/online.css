@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+/* See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission. */
 #onlineMatch {width:min(750px,94vw);max-height:94vh;padding:22px 24px 20px}
 #onlineMatch h2 {margin-bottom:16px}
 .match-bar,.match-source,.match-bottom,#matchForm {display:flex;align-items:center;gap:12px}

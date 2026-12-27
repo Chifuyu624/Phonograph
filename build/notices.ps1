@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission.
 # Read the versions from the actual publish and use the same NuGet package roots.
-param([Parameter(Mandatory)][string]$BuildRoot, [Parameter(Mandatory)][string]$Output)
+param([Parameter(Mandatory)][string]$BuildRoot, [Parameter(Mandatory)][string]$Output, [switch]$WindowsPackage)
 $ErrorActionPreference='Stop'
 $licenses=Join-Path $Output 'licenses'
 $null=New-Item -ItemType Directory -Path $licenses -Force
@@ -51,18 +52,34 @@ function Copy-Notice([string]$Id,[string]$File,[string]$Destination) {
 Copy-Notice NAudio license.txt "$licenses\NAudio.txt"
 Copy-Notice Microsoft.Web.WebView2 LICENSE.txt "$licenses\WebView2.txt"
 Copy-Notice Microsoft.Web.WebView2 NOTICE.txt "$licenses\WebView2-Notice.txt"
-foreach ($rid in 'win-x86','win-x64') {
+if ($WindowsPackage) {
+    # The SDK ships its own architecture's MIT apphost in packs; the other
+    # architecture is resolved from NuGet. Only the native host is published.
+    $hostPack=Get-Content "$BuildRoot\obj-App-win-x86\obj\Phonograph.App\project.assets.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+    $pack=$hostPack.project.frameworks.PSObject.Properties.Value.downloadDependencies |
+        Where-Object { $_.name -eq 'Microsoft.NETCore.App.Host.win-x86' } | Select-Object -First 1
+    if (!$pack -or $pack.version -notmatch '^\[(\d+\.\d+\.\d+),') { throw 'Check x86 .NET apphost package and license.' }
+    $versions[$pack.name]=$Matches[1]
+    $x64='Microsoft.NETCore.App.Host.win-x64'
+    $x64host="packs\$x64\$($versions[$pack.name])\runtimes\win-x64\native\apphost.exe"
+    if (!(Test-Path -LiteralPath (Join-Path (Split-Path (Get-Command dotnet).Source) $x64host))) {
+        throw 'Review x64 apphost pack and notices for this SDK.'
+    }
+    $versions[$x64]=$versions[$pack.name]
+    Copy-Notice $pack.name LICENSE.TXT "$licenses\NET.txt"
+    Copy-Notice $pack.name THIRD-PARTY-NOTICES.TXT "$licenses\THIRD-PARTY-NOTICES.TXT"
+} else {
+  foreach ($rid in 'win-x86','win-x64') {
     Copy-Notice "Microsoft.NETCore.App.Runtime.$rid" LICENSE.TXT "$licenses\NET.txt"
     Copy-Notice "Microsoft.NETCore.App.Runtime.$rid" THIRD-PARTY-NOTICES.TXT "$licenses\THIRD-PARTY-NOTICES.TXT"
     Copy-Notice "Microsoft.WindowsDesktop.App.Runtime.$rid" LICENSE "$licenses\WindowsDesktop.txt"
+  }
 }
 foreach ($file in 'Microsoft.Windows.SDK.NET.dll','WinRT.Runtime.dll') {
-    $original=Get-PackageFile Microsoft.Windows.SDK.NET.Ref "lib\net8.0\$file"
-    if ((Get-FileHash -LiteralPath "$Output\$file").Hash -ne (Get-FileHash -LiteralPath $original).Hash) {
-        throw "Check Windows SDK projection $file"
-    }
+    if (Test-Path -LiteralPath "$Output\$file") { throw "Unexpected Windows SDK binary $file" }
 }
-Copy-Item -LiteralPath "$PSScriptRoot\CsWinRT-LICENSE.txt" -Destination "$licenses\CsWinRT.txt"
+$versions['Microsoft.Windows.CsWinRT']='2.3.1'
+Copy-Notice Microsoft.Windows.CsWinRT LICENSE "$licenses\CsWinRT.txt"
 Copy-Item -LiteralPath "$PSScriptRoot\Windows-components.txt" -Destination $licenses
 if (Test-Path "$Output\analysis") {
     $extra="$Output\analysis\licenses"

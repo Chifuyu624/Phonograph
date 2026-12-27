@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission.
 'use strict';
 
 // The only source of preference data is moodOverrides. Prompt bookkeeping is

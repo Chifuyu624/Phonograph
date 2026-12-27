@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission.
 'use strict';
 
 function createSettingsPage({state,stage,navigate,back,feedback,queuePanel,previewBackground,applyTheme,onReturn}){
@@ -15,6 +16,8 @@ function createSettingsPage({state,stage,navigate,back,feedback,queuePanel,previ
       const response=await fetch('GPL-3.0.txt');
       if(!response.ok)return;
       text.textContent=await response.text();
+      const permission=await fetch('WINDOWS-PERMISSION.txt');
+      if(permission.ok)text.textContent=(await permission.text())+'\n\n'+text.textContent;
       text.dataset.ready='1';
     } catch { /* The LICENSE file also sits beside the executable. */ }
   };

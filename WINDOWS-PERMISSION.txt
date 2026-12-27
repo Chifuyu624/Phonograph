@@ -1,0 +1,24 @@
+Phonograph — Additional permission under GNU GPL version 3 section 7
+
+For the Phonograph code in this distribution over which they have the
+necessary rights, the granting copyright holders give you additional
+permission to link or combine that code with the unmodified Microsoft
+Windows components listed below, and to convey the resulting work.
+The Corresponding Source for that work need not include the source
+code of those components solely because of this combination.
+
+This permission is limited to the following components on Windows:
+  * Microsoft .NET Framework and the Microsoft .NET 10 runtime and
+    Windows Desktop Runtime, including their standard Windows app hosts.
+  * Microsoft Edge WebView2 Runtime and the Microsoft.Web.WebView2 SDK
+    loader and managed bindings for Windows.
+
+All other obligations under GNU GPL version 3 remain in effect, including
+the duty to provide Corresponding Source for the covered Phonograph code
+and modifications when conveying the work in object code form.
+This permission does not grant rights in Microsoft's or any other party's
+materials. Those materials remain subject to their own applicable terms.
+It does not extend to third-party GPL code without an equivalent grant.
+You may remove this additional permission as provided in section 7.
+
+The unmodified GNU GPL version 3 text is in LICENSE.

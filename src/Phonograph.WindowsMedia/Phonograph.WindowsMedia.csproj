@@ -1,0 +1,73 @@
+<!-- See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- Compile the MIT C#/WinRT projection. SDK metadata stays on the build machine. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CsWinRTEmbedded>true</CsWinRTEmbedded>
+    <MediaSdkMetadataVersion>10.0.17763.57</MediaSdkMetadataVersion>
+    <!-- The storage and media signatures in the 17763 contracts require these supporting types. -->
+    <CsWinRTIncludes>
+      Windows.Data.Text.TextSegment;
+      Windows.Foundation;
+      Windows.Globalization.DayOfWeek;
+      Windows.Media.AutoRepeatModeChangeRequestedEventArgs;
+      Windows.Media.IAutoRepeatModeChangeRequestedEventArgs;
+      Windows.Media.IImageDisplayProperties;
+      Windows.Media.IMusicDisplayProperties;
+      Windows.Media.IPlaybackPositionChangeRequestedEventArgs;
+      Windows.Media.IPlaybackRateChangeRequestedEventArgs;
+      Windows.Media.IShuffleEnabledChangeRequestedEventArgs;
+      Windows.Media.ISystemMediaTransportControls;
+      Windows.Media.IVideoDisplayProperties;
+      Windows.Media.ImageDisplayProperties;
+      Windows.Media.MediaPlayback;
+      Windows.Media.MusicDisplayProperties;
+      Windows.Media.PlaybackPositionChangeRequestedEventArgs;
+      Windows.Media.PlaybackRateChangeRequestedEventArgs;
+      Windows.Media.ShuffleEnabledChangeRequestedEventArgs;
+      Windows.Media.SoundLevel;
+      Windows.Media.SystemMediaTransportControls;
+      Windows.Media.VideoDisplayProperties;
+      Windows.Storage.CreationCollisionOption;
+      Windows.Storage.FileAccessMode;
+      Windows.Storage.FileAttributes;
+      Windows.Storage.FileProperties;
+      Windows.Storage.IStorage;
+      Windows.Storage.IStreamedFileDataRequest;
+      Windows.Storage.KnownLibraryId;
+      Windows.Storage.NameCollisionOption;
+      Windows.Storage.Search;
+      Windows.Storage.StorageDeleteOption;
+      Windows.Storage.StorageFile;
+      Windows.Storage.StorageFolder;
+      Windows.Storage.StorageItemTypes;
+      Windows.Storage.StorageLibrary;
+      Windows.Storage.StorageOpenOptions;
+      Windows.Storage.StorageProvider;
+      Windows.Storage.StorageStreamTransaction;
+      Windows.Storage.StreamedFileDataRequest;
+      Windows.Storage.StreamedFileFailureMode;
+      Windows.Storage.Streams;
+      Windows.System.IUser;
+      Windows.System.User
+    </CsWinRTIncludes>
+    <CsWinRTExcludes>Windows;Microsoft;Windows.Storage.FileProperties.Geotag;Windows.Storage.FileProperties.IGeotag;Windows.Foundation.PropertyType</CsWinRTExcludes>
+    <!-- Embedded support 2.3.1 uses older ref/in and ObjectReference syntax. -->
+    <NoWarn>$(NoWarn);CS9191;CS0618</NoWarn>
+  </PropertyGroup>
+  <!-- cswinrt.exe reads response-file paths using the Windows code page.
+       Keep the generated output relative even for Chinese checkout paths. -->
+  <Target Name="PrepareMediaPaths" BeforeTargets="CsWinRTPrepareProjection">
+    <PropertyGroup>
+      <MediaObj>$([MSBuild]::MakeRelative('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))</MediaObj>
+      <CsWinRTGeneratedFilesDir>$(MediaObj)\CsWinRT\</CsWinRTGeneratedFilesDir>
+      <CsWinRTWindowsMetadata>"$(NuGetPackageRoot)\microsoft.windows.sdk.net.ref\$(MediaSdkMetadataVersion)\winmd"</CsWinRTWindowsMetadata>
+    </PropertyGroup>
+  </Target>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Phonograph" />
+    <PackageReference Include="Microsoft.Windows.CsWinRT" Version="2.3.1" PrivateAssets="all" ExcludeAssets="compile;runtime" />
+    <PackageDownload Include="Microsoft.Windows.SDK.NET.Ref" Version="[$(MediaSdkMetadataVersion)]" />
+  </ItemGroup>
+</Project>

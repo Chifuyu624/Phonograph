@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission.
 'use strict';
 
 // The lyric view owns the preview. Only an explicit save updates the per-track file.

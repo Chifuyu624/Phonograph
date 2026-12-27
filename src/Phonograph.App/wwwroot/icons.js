@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission.
 const icon = (() => {
   const paths = {
     pencil:'M15 5l4 4M4 20l5-1L21 7a2.83 2.83 0 0 0-4-4L5 15l-1 5Z',

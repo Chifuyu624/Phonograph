@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission.
 'use strict';
 
 function createGenres({state,save,toast,render,esc,collator,header,button,grid,controls,empty,rows,selectionBar,endSelection,art,openAnalysis}) {

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+/* See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission. */
 /* The mix is an ordinary track list below its header. */
 .smart-launch {background:var(--accent-soft);color:var(--accent)}
 .smart-launch svg {width:17px;height:17px}

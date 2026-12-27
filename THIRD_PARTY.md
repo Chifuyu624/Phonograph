@@ -17,4 +17,6 @@ The app can query [LRCLIB](https://lrclib.net/developers/terms), [MusicBrainz](h
 
 ## Redistribution
 
-The build script creates a local development directory. Before distributing binaries, review all components in that specific build, any relevant system library or independent work exceptions, and third-party terms. Provide the matching complete corresponding source, including build scripts, in a way allowed by GPLv3 §6. Include applicable license texts and notices and preserve recipients' rights. Do not add restrictions to the GPL-covered program. This repository does not grant a license exception for linking to proprietary libraries.
+The build script creates a local development directory. Before distributing binaries, review all components in that specific build, applicable exceptions and third-party terms. Provide the matching complete corresponding source, including build scripts, in a way allowed by GPLv3 §6. Include applicable license texts and notices and preserve recipients' rights. See the [limited Windows permission](WINDOWS-PERMISSION.txt) under GPLv3 §7. It grants no permission to redistribute third-party files.
+
+The [C#/WinRT](https://github.com/microsoft/CsWinRT) 2.3.1 generator and embedded runtime are MIT licensed. Windows SDK metadata is a build input. The generated media projection is built locally. The launcher build uses framework-dependent app hosts and excludes the Microsoft .NET and Windows Desktop runtimes and SDK projections. Do not package any runtime cache, user profile or offline dependency folder.

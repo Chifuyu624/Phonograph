@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+/* See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission. */
 :root {
   --bg:#fff; --bg-elev:#f6f6f8; --bg-elev-2:#ebebef; --bg-hover:#f0f0f4;
   --bg-active:#e7e7eb; --border:#e7e7eb; --text:#202024; --text-dim:#727278;

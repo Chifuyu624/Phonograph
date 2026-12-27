@@ -1,8 +1,9 @@
 Phonograph — Windows component notices
 
 The player, listening analysis worker and source analyzer use Microsoft .NET.
-See NET.txt, THIRD-PARTY-NOTICES.TXT, WindowsDesktop.txt and, if included,
-the notices in analysis/licenses. Some Windows binaries have separate terms.
+See NET.txt and THIRD-PARTY-NOTICES.TXT for the app hosts. See also
+WindowsDesktop.txt for local self-contained builds and analysis/licenses
+for optional analysis. The launcher package does not contain .NET runtimes.
 
 Microsoft lists the applicable Windows runtime exceptions at
 https://github.com/dotnet/core/blob/main/license-information-windows.md
@@ -12,12 +13,13 @@ builds, Microsoft.DiaSymReader.Native.*, PresentationNative_cor3.dll,
 vcruntime140_cor3.dll and wpfgfx_cor3.dll where present.
 https://dotnet.microsoft.com/dotnet_library_license.htm
 
-For the Windows SDK, including the Direct3D compiler used by WPF and
-the Windows SDK .NET projections, see the applicable Microsoft terms.
+For local self-contained builds with the Direct3D compiler used by WPF
+see the applicable Windows SDK terms.
 https://aka.ms/WinSDKLicenseURL
 https://learn.microsoft.com/en-us/legal/windows-sdk/redist
 
-See CsWinRT.txt for the C#/WinRT project notice (WinRT.Runtime.dll).
+See CsWinRT.txt for the embedded MIT C#/WinRT projection. SDK metadata is
+used at build time only. No SDK projection DLLs are shipped.
 https://github.com/microsoft/CsWinRT
 
 The WebView2 SDK notices are in WebView2.txt and WebView2-Notice.txt.

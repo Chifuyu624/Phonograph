@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission.
 'use strict';
 // The host owns playback order. A drag submits one move on release, without
 // rebuilding the source playlist or making a second shuffle in the UI.

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission.
 using System;
 using System.Text;
 using System.Windows;
@@ -57,9 +58,9 @@ namespace Phonograph.App
         {
             get
             {
-                string dir = System.IO.Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "Phonograph");
+                string dir = Array.Exists(Environment.GetCommandLineArgs(), a => a == "--test-profile")
+                    ? System.IO.Path.Combine(AppContext.BaseDirectory, "test-profile")
+                    : System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Phonograph");
                 try { System.IO.Directory.CreateDirectory(dir); } catch { }
                 return System.IO.Path.Combine(dir, "startup.log");
             }

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+/* See WINDOWS-PERMISSION.txt for the limited GPLv3 section 7 permission. */
 /* The reading surface is always dark. The artwork supplies the ambient colour. */
 #stage {
   --text:#fff;--text-dim:#ffffffb8;--bg-active:#ffffff38;--bg-hover:#ffffff18;
