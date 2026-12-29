@@ -537,7 +537,7 @@ namespace Phonograph.App
                     ["genre"] = t.Genre,
                     ["cover"] = CoverUri(t.CoverPath),
                     ["spec"] = SpecJson(t.CachedSpec),
-                    ["bitPerfectCapable"] = t.CachedSpec != null && t.CachedSpec.Kind != SampleKind.Dsd,
+                    ["bitPerfectCapable"] = t.CachedSpec?.Kind == SampleKind.Lossless,
                     ["metadataPending"] = t.NeedsRefresh,
                 });
             }
@@ -1143,6 +1143,8 @@ namespace Phonograph.App
             {
                 ["sampleRate"] = spec.SampleRate,
                 ["bitDepth"] = spec.BitDepth,
+                ["bitRateKbps"] = spec.BitRateKbps,
+                ["variableBitRate"] = spec.VariableBitRate,
                 ["channels"] = spec.Channels,
                 ["kind"] = spec.Kind.ToString(),
                 ["isHiRes"] = spec.IsHiRes,

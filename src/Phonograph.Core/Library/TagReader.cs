@@ -19,12 +19,12 @@ namespace Phonograph.Library
     /// 支持的容器：
     ///   FLAC   —— Vorbis Comment 块 + PICTURE 块（本机 488 个 .flac 全属此类）
     ///   M4A/MP4—— iTunes 风格 ilst 原子（本机 33 个 .m4a）
-    ///   DSF    —— 位于音频数据之后的 ID3v2 标签
+    ///   MP3    —— ID3v2、ID3v1，DSF 使用文件尾的 ID3v2
     ///   WAV    —— 仅读格式头，标签较少
     ///
     /// 解析失败一律返回空结果并回退到文件名，绝不让扫描因单个坏文件中断。
     /// </summary>
-    public static class TagReader
+    public static partial class TagReader
     {
         public sealed class TagResult
         {
@@ -55,7 +55,8 @@ namespace Phonograph.Library
                     case ".m4a":
                     case ".mp4":
                     case ".alac": return ReadMp4(path);
-                    case ".dsf": return ReadDsf(path);
+                    case ".dsf": return ReadId3(path, dsf: true);
+                    case ".mp3": return ReadId3(path, dsf: false);
                     default: return new TagResult();
                 }
             }
@@ -93,67 +94,11 @@ namespace Phonograph.Library
             {
                 ".flac" => ReadFlac(path, true).Lyrics,
                 ".mp4" or ".m4a" or ".alac" => ReadMp4(path, true).Lyrics,
-                ".dsf" or ".mp3" => ReadUnsyncedLyrics(path),
+                ".dsf" => ReadId3(path, dsf: true, lyricsOnly: true).Lyrics,
+                ".mp3" => ReadId3(path, dsf: false, lyricsOnly: true).Lyrics,
                 _ => null
             };
             return !string.IsNullOrWhiteSpace(lyrics) && Encoding.UTF8.GetByteCount(lyrics) <= LyricLimit ? lyrics : null;
-        }
-
-        // ID3v2.3/2.4 USLT. Skip cover frames instead of loading the entire tag on every song change.
-        private static string ReadUnsyncedLyrics(string path)
-        {
-            using var file = File.OpenRead(path);
-            using var reader = new BinaryReader(file);
-            if (Path.GetExtension(path).Equals(".dsf", StringComparison.OrdinalIgnoreCase))
-            {
-                if (file.Length < 28 || reader.ReadUInt32() != 0x20445344) return null;
-                file.Position = 20;
-                long start = reader.ReadInt64();
-                if (start < 28 || start > file.Length - 10) return null;
-                file.Position = start;
-            }
-            int ReadSize(bool syncSafe)
-            {
-                var b = reader.ReadBytes(4);
-                if (b.Length != 4) return -1;
-                if (!syncSafe) return System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(b);
-                if ((b[0] | b[1] | b[2] | b[3]) >= 128) return -1;
-                return b[0] << 21 | b[1] << 14 | b[2] << 7 | b[3];
-            }
-            var head = reader.ReadBytes(6);
-            if (head.Length != 6 || Encoding.ASCII.GetString(head, 0, 3) != "ID3" ||
-                head[3] is not (3 or 4) || (head[5] & 0xC0) != 0) return null;
-            int size = ReadSize(true);
-            long end = file.Position + size;
-            if (size <= 0 || size > 64 * 1024 * 1024 || end > file.Length) return null;
-            while (file.Position + 10 <= end)
-            {
-                string id = Encoding.ASCII.GetString(reader.ReadBytes(4));
-                int length = ReadSize(head[3] == 4);
-                reader.ReadByte();
-                int flags = reader.ReadByte();
-                if (length <= 0 || length > end - file.Position) break;
-                if (id != "USLT" || flags != 0 || length < 6 || length > LyricLimit)
-                {
-                    file.Position += length;
-                    continue;
-                }
-                byte[] data = reader.ReadBytes(length);
-                int step = data[0] is 1 or 2 ? 2 : 1;
-                int p = 4; // encoding, language, terminated descriptor, then lyrics
-                while (p + step <= length && (data[p] != 0 || (step == 2 && data[p+1] != 0))) p += step;
-                p += step;
-                if (p >= length) continue;
-                var encoding = data[0] switch
-                {
-                    0 => Encoding.Latin1,
-                    1 when p + 1 < length && data[p] == 0xFE && data[p+1] == 0xFF => Encoding.BigEndianUnicode,
-                    1 => Encoding.Unicode, 2 => Encoding.BigEndianUnicode, 3 => Encoding.UTF8, _ => null
-                };
-                string result = encoding?.GetString(data, p, length-p).Trim('\uFEFF', '\0', ' ');
-                if (!string.IsNullOrWhiteSpace(result)) return result;
-            }
-            return null;
         }
 
         private static TagResult ReadFlac(string path, bool lyricsOnly = false)
@@ -259,6 +204,12 @@ namespace Phonograph.Library
             uint length = BinaryPrimitives.ReadUInt32BigEndian(block);
             var payload = block[4..];
             if (length != payload.Length || length < 4) return false;
+            return SavePicture(payload, type, result);
+        }
+
+        private static bool SavePicture(ReadOnlySpan<byte> payload, uint type, TagResult result)
+        {
+            if (payload.Length < 4) return false;
             if (payload.StartsWith(new byte[] {137,80,78,71,13,10,26,10})) result.PictureMime = "image/png";
             else if (payload[0] == 255 && payload[1] == 216 && payload[2] == 255) result.PictureMime = "image/jpeg";
             else return false;
@@ -467,122 +418,6 @@ namespace Phonograph.Library
             if (data.Length > 3 && data[0] == 0xFF && data[1] == 0xD8) result.PictureMime = "image/jpeg";
             else if (data.Length > 8 && data[0] == 0x89 && data[1] == 0x50) result.PictureMime = "image/png";
             else result.PictureMime = "image/jpeg";
-        }
-
-        // ---------------------------------------------------------------
-        // DSF（音频数据之后跟 ID3v2）
-        // ---------------------------------------------------------------
-        private static TagResult ReadDsf(string path)
-        {
-            var result = new TagResult();
-            using (var fs = File.OpenRead(path))
-            using (var br = new BinaryReader(fs))
-            {
-                byte[] magic = br.ReadBytes(4);
-                if (magic.Length < 4 || magic[0] != 'D' || magic[1] != 'S' || magic[2] != 'D') return result;
-
-                fs.Position = 20;
-                long metaPtr = br.ReadInt64();
-                if (metaPtr <= 0 || metaPtr >= fs.Length) return result;
-
-                fs.Position = metaPtr;
-                byte[] id3 = br.ReadBytes(10);
-                if (id3.Length < 10 || id3[0] != 'I' || id3[1] != 'D' || id3[2] != '3') return result;
-
-                int tagSize = ((id3[6] & 0x7F) << 21) | ((id3[7] & 0x7F) << 14)
-                            | ((id3[8] & 0x7F) << 7) | (id3[9] & 0x7F);
-                if (tagSize <= 0 || tagSize > 64 * 1024 * 1024) return result;
-                byte[] tag = br.ReadBytes(tagSize);
-                ParseId3v2(tag, result);
-            }
-            return result;
-        }
-
-        private static void ParseId3v2(byte[] tag, TagResult result)
-        {
-            int pos = 0;
-            while (pos + 10 <= tag.Length)
-            {
-                string id = Encoding.ASCII.GetString(tag, pos, 4);
-                if (id.Length < 4 || id[0] == '\0') break;
-                int size = (tag[pos + 4] << 24) | (tag[pos + 5] << 16) | (tag[pos + 6] << 8) | tag[pos + 7];
-                if (size < 0 || pos + 10 + size > tag.Length) break;
-
-                if (id.StartsWith("T") && id != "TXXX")
-                {
-                    string val = DecodeId3Text(tag, pos + 10, size);
-                    switch (id)
-                    {
-                        case "TIT2": if (result.Title == null) result.Title = val; break;
-                        case "TPE1": if (result.Artist == null) result.Artist = val; break;
-                        case "TALB": if (result.Album == null) result.Album = val; break;
-                        case "TPE2": if (result.AlbumArtist == null) result.AlbumArtist = val; break;
-                        case "TCON": if (result.Genre == null) result.Genre = val; break;
-                        case "TRCK": result.TrackNumber = ParseLeadingInt(val); break;
-                        case "TPOS": result.DiscNumber = ParseLeadingInt(val); break;
-                        case "TDRC":
-                        case "TYER": if (result.Year == 0) result.Year = ParseLeadingInt(val); break;
-                    }
-                }
-                else if (id == "APIC" && result.PictureData == null)
-                {
-                    ParseId3Picture(tag, pos + 10, size, result);
-                }
-
-                pos += 10 + size;
-            }
-        }
-
-        private static string DecodeId3Text(byte[] tag, int offset, int size)
-        {
-            if (size <= 1) return null;
-            byte enc = tag[offset];
-            int len = size - 1;
-            try
-            {
-                string text;
-                switch (enc)
-                {
-                    case 0: text = Encoding.Latin1.GetString(tag, offset + 1, len); break;
-                    case 1: text = Encoding.Unicode.GetString(tag, offset + 1, len); break;
-                    case 2: text = Encoding.BigEndianUnicode.GetString(tag, offset + 1, len); break;
-                    default: text = Encoding.UTF8.GetString(tag, offset + 1, len); break;
-                }
-                // ID3v2 的 UTF-16 文本常带 BOM（U+FEFF），实测本机 .dsf 文件就是如此，
-                // 不清理会在界面上显示成一个奇怪的方块或不可见字符
-                return text.Trim('\0', ' ', '\uFEFF');
-            }
-            catch { return null; }
-        }
-
-        private static void ParseId3Picture(byte[] tag, int offset, int size, TagResult result)
-        {
-            try
-            {
-                int p = offset;
-                byte enc = tag[p]; p++;
-                int mimeEnd = p;
-                while (mimeEnd < offset + size && tag[mimeEnd] != 0) mimeEnd++;
-                string mime = Encoding.ASCII.GetString(tag, p, mimeEnd - p);
-                p = mimeEnd + 1;                        // 跳过 MIME 的 0 结尾
-                p++;                                    // 图片类型
-                if (enc == 1 || enc == 2)
-                {
-                    while (p + 1 < offset + size && !(tag[p] == 0 && tag[p + 1] == 0)) p += 2;
-                    p += 2;
-                }
-                else
-                {
-                    while (p < offset + size && tag[p] != 0) p++;
-                    p++;
-                }
-                int dataLen = offset + size - p;
-                if (dataLen <= 0) return;
-                result.PictureData = new byte[dataLen];
-                Buffer.BlockCopy(tag, p, result.PictureData, 0, dataLen);
-                result.PictureMime = string.IsNullOrEmpty(mime) ? "image/jpeg" : mime;
-            }
-            catch { }
         }
 
         // ---------------------------------------------------------------

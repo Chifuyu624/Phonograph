@@ -19,7 +19,7 @@ internal abstract class AnalysisInput : IDisposable
     public static AnalysisInput Open(string path) => Path.GetExtension(path).ToLowerInvariant() switch
     {
         ".dsf" => DsdInput.OpenDsf(path),
-        ".flac" or ".wav" or ".m4a" or ".alac" => PcmInput.OpenPcm(path),
+        ".flac" or ".wav" or ".m4a" or ".alac" or ".mp3" => PcmInput.OpenPcm(path),
         _ => throw new NotSupportedException("暂不支持此容器")
     };
 }
@@ -43,12 +43,13 @@ internal sealed class PcmInput : AnalysisInput
         Rate = OriginalRate = wf.SampleRate;
         Channels = wf.Channels;
         Floating = PcmData.IsFloat(wf);
-        Converted = s is MediaFoundationReader;
+        Converted = s is MediaFoundationReader || spec.Kind == SampleKind.Lossy;
         Bits = spec.BitDepth;
         width = wf.BitsPerSample / 8;
         align = wf.BlockAlign;
         if (width is < 1 or > 4 || align != width * Channels || Channels is < 1 or > 8 ||
-            Bits < 1 || Bits > width * 8 || Rate is < 16000 or > 384000) throw new NotSupportedException();
+            Bits < 1 || Bits > width * 8 || Rate < (spec.Kind == SampleKind.Lossy ? 8000 : 16000) ||
+            Rate > 384000) throw new NotSupportedException();
         Length = s.Length / align;
     }
     public override void Dispose() => stream.Dispose();

@@ -1,4 +1,11 @@
-# Phonograph v0.1.0-rc.2
+# Phonograph v0.1.0-rc.3-local
+
+- **MP3**　补读 ID3 标签、内嵌封面和歌词，显示码率。改进可变码率文件的进度定位，单声道录音通过左右声道播放。音源分析仅展示解码频谱。
+- **DSF 直通**　修复部分双声道 DSF 因每声道采样数不能被 8 整除而回退到 PCM 的问题。保留全部有效采样，仅在输出的最后一帧补齐 DSD 静音。设备仍需支持对应的 DoP 载波。
+
+MP3 playback now supports ID3 metadata, embedded artwork and lyrics, VBR seeking and dual-channel playback of mono tracks. DoP retains partial bytes at the end of stereo DSF recordings and pads the final frame with DSD silence. The original files stay untouched.
+
+## Phonograph v0.1.0-rc.2
 
 Windows 10 / 11 x64 · Windows 预发布版
 

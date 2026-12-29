@@ -103,7 +103,7 @@ internal sealed class Track
         t.Bits = input.Converted ? 0 : input.Bits;
         t.Channels = input.Channels;
         if(input.IsDsd)t.Format = $"DSD{input.OriginalRate/44100}";
-        t.Floating = input.Floating;
+        t.Floating = !input.Converted && input.Floating;
         var meter = new Spectra(input.Rate);
         t.Duration = Math.Round(input.Length / (double)input.Rate,3);
         int length = (int)Math.Min(5 * meter.Block, input.Length);
@@ -142,6 +142,8 @@ internal sealed class Track
         Cutoff = 0;
         if (Format.StartsWith("DSD",StringComparison.Ordinal))
             Notes.Add(UiLanguage.T("直接抽取 DSF 原始位流，独立宽带滤波后观察至 96 kHz。超声区可能以噪声为主，无法据此认证原生 DSD。"));
+        else if (Format == "MP3")
+            Notes.Add(UiLanguage.T("MP3 使用有损压缩，频带截止可能来自编码器。仅展示解码频谱，不判断升频或原始位深。"));
         else if (Bits == 0)
             Notes.Add(UiLanguage.T("使用系统解码后的频谱。原始位深和编码链未验证，跳过补位检查。"));
         else if (Floating)
@@ -153,6 +155,7 @@ internal sealed class Track
             return;
         }
         Notes.Add(string.Format(UiLanguage.T("全曲分散取 {0} 段，每段 {1} 毫秒。声道功率合并，频谱按 100 Hz 分带。"), Windows.Count, SampleMs));
-        Assessment.Classify(this);
+        if (Format == "MP3") Summary = UiLanguage.T("仅观察解码频谱");
+        else Assessment.Classify(this);
     }
 }

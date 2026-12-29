@@ -20,7 +20,7 @@ Copy-Item -LiteralPath "$PSScriptRoot\README-Windows.txt" -Destination $Bundle
 
 # Inspect the finished directory. Any new binary requires explicit review.
 $files=@(Get-ChildItem -LiteralPath $Bundle -File -Force -Recurse)
-$allowed='^(Phonograph(\.[a-z]+)*|NAudio(\.[a-z]+)?|libFLAC(32|64)|WebView2Loader|Microsoft\.Web\.WebView2\.(WinForms|Core|Wpf)|Microsoft\.ML\.OnnxRuntime|onnxruntime(_providers_shared)?|System\.Numerics\.Tensors)\.dll$'
+$allowed='^(Phonograph(\.[a-z]+)*|NLayer|NAudio(\.[a-z]+)?|libFLAC(32|64)|WebView2Loader|Microsoft\.Web\.WebView2\.(WinForms|Core|Wpf)|Microsoft\.ML\.OnnxRuntime|onnxruntime(_providers_shared)?|System\.Numerics\.Tensors)\.dll$'
 foreach ($file in $files) {
     if (($file.Extension -eq '.dll' -and $file.Name -notmatch $allowed) -or
         ($file.Extension -eq '.exe' -and $file.Name -notmatch '^Phonograph(\.(Analysis|SourceCheck(\.Desktop)?))?\.exe$') -or

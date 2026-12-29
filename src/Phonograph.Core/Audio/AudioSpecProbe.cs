@@ -18,7 +18,8 @@ namespace Phonograph.Audio
     ///   FLAC —— "fLaC" 之后是 STREAMINFO 块，采样率/位深/声道打包在固定偏移
     ///   DSF  —— 见 DsfHeader（采样率/声道为独立字段）
     ///   WAV  —— "RIFF"..."fmt " 块
-    ///   M4A/MP3 等 —— 头部信息不直观，回退到打开解码器读格式
+    ///   MP3 —— 跳过 ID3，检查音频帧和可变码率标记
+    ///   M4A 等 —— 回退到打开解码器读格式
     /// </summary>
     public static class AudioSpecProbe
     {
@@ -33,6 +34,7 @@ namespace Phonograph.Audio
                     case ".flac": return ProbeFlac(path);
                     case ".dsf": return ProbeDsf(path);
                     case ".wav": return ProbeWav(path);
+                    case ".mp3": return Mp3PcmReader.Probe(path) ?? ProbeByDecoder(path);
                     default: return ProbeByDecoder(path);
                 }
             }

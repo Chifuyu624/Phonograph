@@ -327,7 +327,10 @@
   }
   function row(t,i,compact=false) {
     const current = t.path===state.currentPath;
-    const spec = t.spec?.kind==='Dsd'?'DSD'+t.spec.dsdMultiplier:
+    const spec = /\.mp3$/i.test(t.path) ? 'MP3'+(t.spec?.variableBitRate?' · VBR':
+      t.spec?.bitRateKbps?' · '+t.spec.bitRateKbps+' kbps':''):
+      t.spec?.kind==='Dsd'?'DSD'+t.spec.dsdMultiplier:
+      t.spec?.kind==='Lossy'?t.spec.sampleRate/1000+' kHz':
       t.spec ? t.spec.bitDepth+' bit · '+(t.spec.sampleRate/1000)+' kHz':'';
     return '<div class="row'+(current?' playing':'')+(compact?' compact':'')+'" data-i="'+i+'" data-id="'+t._index+'">'+
       ("<button data-action=\"track\" class=\"song\" title=\""+tr("播放")+" ")+esc(t.title)+'">'+

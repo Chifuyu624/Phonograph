@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Optional regeneration with the reference FLAC encoder. Tests use the checked-in
 // clips, need no external encoder, and never pass these samples to an output device.
+// To regenerate the four-second synthetic VBR sweep in this directory, run
+// ffmpeg -f lavfi -i "aevalsrc=0.35*sin(2*PI*(300*t+35*t*t)):s=48000:d=4" -c:a libmp3lame -q:a 3 -ar 48000 -ac 2 -map_metadata -1 -id3v2_version 0 seek-sweep.mp3
+// ffmpeg -f lavfi -i "sine=frequency=400:sample_rate=22050:duration=1" -c:a libmp3lame -b:a 48k -ac 1 -map_metadata -1 -id3v2_version 0 seek-mono.mp3
 const {spawnSync}=require('node:child_process');
 const {join}=require('node:path');
 const encoder=process.argv[2] || 'flac';

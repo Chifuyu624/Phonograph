@@ -386,7 +386,7 @@ namespace Phonograph.Audio
                                 _backendInUse == _backend && _outputRate == spec.SampleRate &&
                                 _stream.Current.Spec.Kind == spec.Kind && _stream.Current.Spec.BitDepth == spec.BitDepth &&
                                 _stream.Current.Spec.SampleRate == spec.SampleRate &&
-                                new PcmFormat(_stream.WaveFormat).SameSamples(new PcmFormat(reader.WaveFormat)) &&
+                                new PcmFormat(_stream.WaveFormat).SameSamples(new PcmFormat(BufferedTrack.OutputFormat(path, reader.WaveFormat))) &&
                                 (_backendInUse == OutputBackend.Asio || _output.PlaybackState == PlaybackState.Playing);
                             if (replace)
                             {
@@ -560,6 +560,7 @@ namespace Phonograph.Audio
         }
         private void OpenOutput(string path, WaveStream first, AudioSpec spec, TimeSpan start, bool paused, int version)
         {
+            int outputChannels = BufferedTrack.OutputChannels(path, spec.Channels);
             _fallback = null;
             _bitPerfect = null;
             // A failed open can have consumed several seconds of input. Never re-use that decoder.
@@ -606,10 +607,10 @@ namespace Phonograph.Audio
                                 .Where(r => SupportsRate(asio, r)).OrderBy(r => Math.Abs(r - spec.SampleRate))
                                 .FirstOrDefault(spec.SampleRate);
                         }
-                        _target = new PcmFormat(WaveFormat.CreateIeeeFloatWaveFormat(rate, spec.Channels));
+                        _target = new PcmFormat(WaveFormat.CreateIeeeFloatWaveFormat(rate, outputChannels));
                         Attach(true, rate, _target);
                         asio.Init(_pcm);
-                        _asioFormat = AsioPcmOutput.Configure(asio, spec.Channels);
+                        _asioFormat = AsioPcmOutput.Configure(asio, outputChannels);
                         _outputName = _asioDriver;
                         _exclusive = true;
                         _backendInUse = OutputBackend.Asio;
@@ -633,7 +634,7 @@ namespace Phonograph.Audio
                 {
                     using var device = AudioDeviceProbe.GetDevice(_deviceId);
                     var original = first ??= AudioDecoderFactory.OpenAt(path, start, out _);
-                    formats = AudioDeviceProbe.Matches(device, new PcmFormat(original.WaveFormat));
+                    formats = AudioDeviceProbe.Matches(device, new PcmFormat(BufferedTrack.OutputFormat(path, original.WaveFormat)));
                 }
                 foreach (var format in formats)
                 {
@@ -675,7 +676,7 @@ namespace Phonograph.Audio
                 var output = new EndTrackingPlayer(raw);
                 _output = output;
                 Attach(false, spec.SampleRate, format ??
-                    new PcmFormat(WaveFormat.CreateIeeeFloatWaveFormat(spec.SampleRate, spec.Channels)));
+                    new PcmFormat(WaveFormat.CreateIeeeFloatWaveFormat(spec.SampleRate, outputChannels)));
                 output.Init(_pcm);
                 _target = new PcmFormat(output.OutputWaveFormat);
                 if (_exclusive && !format.SameSamples(_target))

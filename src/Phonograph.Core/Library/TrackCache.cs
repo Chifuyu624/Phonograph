@@ -19,7 +19,7 @@ namespace Phonograph.Library
     {
         /// <summary>缓存格式版本。结构变了就 +1，旧缓存会被自动丢弃。</summary>
         private const int Version = 1;
-        private const int CurrentDetails = 2;
+        private const int CurrentDetails = 3;
         private static readonly object CommitGate = new();
 
         private sealed class CacheFile
@@ -174,7 +174,10 @@ namespace Phonograph.Library
                         FileSize = e.FileSize,
                         ModifiedUtc = mod,
                         CoverPath = missingArt || changed ? null : e.CoverPath,
-                        NeedsRefresh = changed || missingArt || e.NeedsRefresh || f.DetailsVersion != CurrentDetails,
+                        NeedsRefresh = changed || missingArt || e.NeedsRefresh ||
+                            // Version 3 adds MP3 tags and bit rate. Keep other v2 entries warm.
+                            (f.DetailsVersion != CurrentDetails && (f.DetailsVersion != 2 ||
+                                e.Path.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase))),
                     };
                     if (!t.NeedsRefresh) t.Spec = e.Spec;
                     result.Add(t);

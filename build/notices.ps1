@@ -50,6 +50,8 @@ function Copy-Notice([string]$Id,[string]$File,[string]$Destination) {
     } else { Copy-Item -LiteralPath $src -Destination $Destination }
 }
 Copy-Notice NAudio license.txt "$licenses\NAudio.txt"
+if ($versions['NLayer'] -ne '3.1.1') { throw 'Review the MP3 decoder and license before changing NLayer.' }
+Copy-Item -LiteralPath "$PSScriptRoot\NLayer-LICENSE.txt" -Destination "$licenses\NLayer.txt"
 Copy-Notice Microsoft.Web.WebView2 LICENSE.txt "$licenses\WebView2.txt"
 Copy-Notice Microsoft.Web.WebView2 NOTICE.txt "$licenses\WebView2-Notice.txt"
 if ($WindowsPackage) {

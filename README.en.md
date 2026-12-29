@@ -31,6 +31,7 @@ Open **Assets** under the version you want on the [releases page](https://github
 
 ![Library with playlists, albums and recent tracks from a fictional collection](docs/library.png)
 
+- **MP3.** Play CBR and VBR files with ID3 tags, embedded artwork and lyrics. Existing MP3 entries refresh in the background after an upgrade. Source Analysis shows the decoded spectrum and skips upsampling and bit-depth checks for MP3.
 - **Library.** Merge alternate artist and album names, assign artwork or select multiple tracks to correct artist credits. These changes stay in the local library. The original files remain untouched.
 - **Queue.** Play a track next or add it to the end. Drag songs to reorder them, or switch to playback history.
 - **Lyrics.** Click the artwork in the playback bar to open the full player. Import an LRC or TXT file and adjust timing.

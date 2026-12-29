@@ -49,3 +49,5 @@ src/Phonograph.Analysis/models/*
 *.ogg
 *.lrc
 !src/Phonograph.LibraryTest/Fixtures/seek-*.flac
+!src/Phonograph.LibraryTest/Fixtures/seek-sweep.mp3
+!src/Phonograph.LibraryTest/Fixtures/seek-mono.mp3

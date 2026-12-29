@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Update="Fixtures\seek-*.flac" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures\seek-*.mp3" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="..\Phonograph.Core\Phonograph.Core.csproj" />
     <Compile Include="..\Phonograph.App\ListeningAnalysis.cs" Link="ListeningAnalysis.cs" />
     <Compile Include="..\Phonograph.Analysis\RuntimeProbe.cs" Link="RuntimeProbe.cs" />

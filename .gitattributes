@@ -3,6 +3,8 @@
 *.png binary
 *.ico binary
 *.flac binary
+*.mp3 binary
 LICENSE -text
 **/COPYING.Xiph -text
 build/CsWinRT-LICENSE.txt -text
+build/NLayer-LICENSE.txt -text

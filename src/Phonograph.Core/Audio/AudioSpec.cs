@@ -38,10 +38,18 @@ namespace Phonograph.Audio
 
         public SampleKind Kind { get; set; } = SampleKind.Unknown;
 
-        public bool IsHiRes => SampleRate > 48000 || BitDepth > 16;
+        public int BitRateKbps { get; set; }
+        public bool VariableBitRate { get; set; }
+        public bool IsHiRes => Kind != SampleKind.Lossy && (SampleRate > 48000 || BitDepth > 16);
 
         public string Describe()
         {
+            if (Kind == SampleKind.Lossy)
+            {
+                string rate = BitRateKbps > 0 ? $"{BitRateKbps} kbps" : "";
+                if (VariableBitRate) rate = ("VBR " + rate).TrimEnd();
+                return (rate.Length > 0 ? rate + " · " : "") + $"{SampleRate / 1000d:0.###} kHz · {Channels} ch";
+            }
             if (Kind == SampleKind.Dsd)
             {
                 return "DSD" + DsdMultiplier + " " + (DsdRate / 1000.0).ToString("F1") + "kHz " + Channels + "ch";

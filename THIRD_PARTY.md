@@ -5,6 +5,7 @@ Phonograph's own code is licensed under [GPL-3.0-only](LICENSE). That grant cove
 | Component | Use and origin |
 | --- | --- |
 | [NAudio 2.2.1](https://www.nuget.org/packages/NAudio/2.2.1) | MIT. Windows audio including NAudio.Asio. No device driver or Steinberg SDK distribution is included in this tree. |
+| [NLayer 3.1.1](https://www.nuget.org/packages/NLayer/3.1.1) | Managed MP3 decoder. Include the [MIT license and attribution](build/NLayer-LICENSE.txt). |
 | [libFLAC 1.5.0](https://xiph.org/flac/license.html) | The build uses two unmodified Xiph libraries from the [official archive](src/Phonograph.Core/libFLAC/README.txt). Preserve [COPYING.Xiph](src/Phonograph.Core/libFLAC/COPYING.Xiph) with them. |
 | [WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.2903.40) | Retain the SDK license and NOTICE for its components. The WebView2 browser runtime is separate. |
 | [.NET for Windows](https://github.com/dotnet/core/blob/main/license-information-windows.md) | MIT and third-party notices, with Windows-specific exceptions. See the [component index](build/Windows-components.txt), [Windows SDK terms](https://learn.microsoft.com/en-us/legal/windows-sdk/license), [REDIST list](https://learn.microsoft.com/en-us/legal/windows-sdk/redist#microsoftwindowssdknetref) and [C#/WinRT notice](build/CsWinRT-LICENSE.txt). |

@@ -1,8 +1,8 @@
-# Phonograph v0.1.0-rc.2 · 源码与构建 / Source and build inputs
+# Phonograph v0.1.0-rc.3-local · 源码与构建 / Source and build inputs
 
 [发布和下载 / Releases](https://github.com/Chifuyu624/Phonograph/releases) · [项目源码 / Repository](https://github.com/Chifuyu624/Phonograph)
 
-两个 Windows 包共用同一份项目源码。请在同一版本的附件中取 `Phonograph-0.1.0-rc.2-source.zip`，其中包含启动器、界面、音频引擎、工作进程和构建、验证脚本。对应的 SHA-256 在同页的 `SHA256SUMS.txt`。以下上游链接提供相应版本的第三方源码。若链接失效，请通过[项目问题页](https://github.com/Chifuyu624/Phonograph/issues)联系维护者。
+两个 Windows 包共用同一份项目源码。请在同一版本的附件中取 `Phonograph-0.1.0-rc.3-local-source.zip`，其中包含启动器、界面、音频引擎、工作进程和构建、验证脚本。对应的 SHA-256 在同页的 `SHA256SUMS.txt`。以下上游链接提供相应版本的第三方源码。若链接失效，请通过[项目问题页](https://github.com/Chifuyu624/Phonograph/issues)联系维护者。
 
 Both Windows packages use the same project source. Use the **source.zip** attached alongside the Windows archives for this release, including the launcher, player, workers, build scripts and tests. Check SHA256SUMS.txt. The links below identify third-party sources. Please report any missing sources via the project issue tracker.
 
@@ -22,6 +22,7 @@ pwsh -NoProfile -File .\build.ps1 -WindowsPackage -ModelDirectory C:\Models
 | Component | Source and build material |
 | --- | --- |
 | NAudio 2.2.1, including Asio, Core, Midi, Wasapi, WinForms and WinMM | [NAudio v2.2.1](https://github.com/naudio/NAudio/tree/b5d5ff83fd378f046398891fe5cd99426ce44732) |
+| NLayer 3.1.1 | [NLayer source](https://github.com/naudio/NLayer/tree/491a8517a7406caf39fc28c4410eff21b9e6ab78) · [NuGet](https://www.nuget.org/packages/NLayer/3.1.1) |
 | libFLAC 1.5.0, x86 and x64 | [Xiph source archive](https://downloads.xiph.org/releases/flac/flac-1.5.0.tar.xz) · [source tree](https://github.com/xiph/flac/tree/1507800de4b70e21be71f38caa0d9079d0bc6e45) · [original Windows libraries](https://downloads.xiph.org/releases/flac/flac-1.5.0-win.zip) |
 | Microsoft.Windows.CsWinRT 2.3.1 | [Exact source inputs in the NuGet package](https://api.nuget.org/v3-flatcontainer/microsoft.windows.cswinrt/2.3.1/microsoft.windows.cswinrt.2.3.1.nupkg) · [generator project](https://github.com/microsoft/CsWinRT). Open the package as ZIP. See embedded/ for C# source and build/ for generation targets. The project in src/Phonograph.WindowsMedia supplies projection settings using Windows SDK metadata 10.0.17763.57 at build time. |
 | .NET 10.0.16 Windows app hosts | [dotnet/dotnet v10.0.16](https://github.com/dotnet/dotnet/tree/70751fcf866e05a69b085a8d9e233b5da81aef80) · [Windows licensing](https://github.com/dotnet/core/blob/main/license-information-windows.md). Runtime ZIPs are retrieved separately. |

@@ -19,6 +19,16 @@ internal sealed class BufferedTrack : IDisposable
     private readonly IDisposable _converter;
     private int _disposed;
     internal int Requested;
+
+    // A mono ASIO stream can reach only the first hardware output. Mirror mono
+    // MP3 on the producer thread, leaving the decoder and analysis in native mono.
+    internal static int OutputChannels(string path, int channels) =>
+        channels == 1 && path.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase) ? 2 : channels;
+
+    internal static WaveFormat OutputFormat(string path, WaveFormat source) =>
+        OutputChannels(path, source.Channels) == source.Channels ? source :
+            WaveFormat.CreateIeeeFloatWaveFormat(source.SampleRate, 2);
+
     public BufferedTrack(string path, WaveStream reader, AudioSpec spec, TimeSpan start, IWaveProvider converted = null)
     {
         Path = path;
@@ -27,6 +37,8 @@ internal sealed class BufferedTrack : IDisposable
         Spec = spec;
         _converter = converted as IDisposable;
         var provider = converted ?? reader;
+        if (OutputChannels(path, provider.WaveFormat.Channels) != provider.WaveFormat.Channels)
+            provider = provider.ToSampleProvider().ToStereo(1, 1).ToWaveProvider();
         Ring = new AsioRingBuffer(provider.WaveFormat);
         Ring.SetSource(provider);
         if (!Ring.Prime() && (Ring.ReadError != null || Ring.BufferedBytes == 0))
@@ -89,7 +101,7 @@ internal sealed class BufferedOutput : IWaveProvider, IDisposable
                 if (path == null) return;
                 reader = AudioDecoderFactory.Open(path, out var spec);
                 if (spec.Kind != track.Spec.Kind || spec.BitDepth != track.Spec.BitDepth ||
-                    !new PcmFormat(WaveFormat).SameSamples(new PcmFormat(reader.WaveFormat))) return;
+                    !new PcmFormat(WaveFormat).SameSamples(new PcmFormat(BufferedTrack.OutputFormat(path, reader.WaveFormat)))) return;
                 next = new BufferedTrack(path, reader, spec, TimeSpan.Zero);
                 reader = null;
                 lock (_swap)

@@ -20,6 +20,7 @@
     <InternalsVisibleTo Include="Phonograph.LibraryTest" />
     <InternalsVisibleTo Include="Phonograph.Analysis" />
     <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="NLayer" Version="3.1.1" />
     <None Update="libFLAC\COPYING.Xiph;libFLAC\README.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 

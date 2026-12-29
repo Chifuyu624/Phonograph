@@ -30,9 +30,9 @@ internal sealed class DsfPayloadReader : WaveStream
         {
             _header = DsfHeader.Read(_file);
             if (_header.Channels != 2 || _header.ChannelType != 2 ||
-                _header.SampleRate != rate * 16 || _header.SampleCount % 8 != 0 ||
+                _header.SampleRate != rate * 16 ||
                 rate is not (176400 or 352800 or 705600))
-                throw new NotSupportedException("DoP 需要双声道 DSD64、128 或 256，且采样按字节对齐");
+                throw new NotSupportedException("DoP 需要双声道 DSD64、128 或 256");
             WaveFormat = new WaveFormat(rate, 16, 2);
             Length = ((_header.SampleCount + 15) / 16) * 4;
             Position = (long)Math.Round(start.TotalSeconds * rate) * 4;
@@ -54,11 +54,23 @@ internal sealed class DsfPayloadReader : WaveStream
                 _loaded = block;
             }
             int index = (int)(_frame % 2048) * 2;
-            bool pair = (_frame + 1) * 16 <= _header.SampleCount;
+            long remaining = _header.SampleCount - _frame * 16;
             for (int channel = 0; channel < 2; channel++, index += 4096)
             {
-                buffer[offset++] = DsfHeader.ToMsb(_block[index], order);
-                buffer[offset++] = pair ? DsfHeader.ToMsb(_block[index + 1], order) : DopOutput.Silence;
+                byte first = DsfHeader.ToMsb(_block[index], order);
+                byte second = DsfHeader.ToMsb(_block[index + 1], order);
+                if (remaining < 16)
+                {
+                    // After bit-order conversion the earliest sample is bit 15.
+                    // Preserve even a partial byte. Never transmit DSF block padding.
+                    int missing = (1 << (16 - (int)remaining)) - 1;
+                    int word = ((first << 8 | second) & ~missing) |
+                        (DopOutput.Silence * 0x101 & missing);
+                    first = (byte)(word >> 8);
+                    second = (byte)word;
+                }
+                buffer[offset++] = first;
+                buffer[offset++] = second;
             }
         }
         return frames * 4;

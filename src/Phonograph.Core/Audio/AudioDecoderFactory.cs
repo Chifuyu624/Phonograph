@@ -42,6 +42,22 @@ namespace Phonograph.Audio
 
             string ext = Path.GetExtension(path).ToLowerInvariant();
 
+            if (ext == ".mp3")
+            {
+                try
+                {
+                    var mp3 = new Mp3PcmReader(path);
+                    spec = SpecFromFormat(mp3.WaveFormat, SampleKind.Lossy);
+                    mp3.CopyBitRate(spec);
+                    return mp3;
+                }
+                catch (Exception ex) when (ex is InvalidDataException or NotSupportedException or EndOfStreamException)
+                {
+                    // Retain the system decoder for streams the MPEG reader cannot open.
+                    return OpenWithMediaFoundation(path, out spec);
+                }
+            }
+
             if (ext == ".dsf")
             {
                 var header = DsfHeader.Read(path);
@@ -123,7 +139,7 @@ namespace Phonograph.Audio
                 position = TimeSpan.FromTicks(Math.Clamp(position.Ticks, 0, reader.TotalTime.Ticks));
                 if (position != TimeSpan.Zero)
                 {
-                    if (reader is FlacPcmReader or NativeWavReader)
+                    if (reader is FlacPcmReader or NativeWavReader or Mp3PcmReader)
                     {
                         var format = reader.WaveFormat;
                         long frame = (long)Math.Round(position.TotalSeconds * format.SampleRate);

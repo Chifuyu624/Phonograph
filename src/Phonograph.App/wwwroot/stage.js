@@ -77,7 +77,8 @@ function createStage({state,byPath,cmd,art,navigate,visitArtist,queuePanel,track
     track=t;
     const spec=t.spec;
     const codec=t.path.split('.').pop().toUpperCase();
-    $('stageFormat').textContent=!spec?codec:spec.kind==='Dsd'?'DSD'+spec.dsdMultiplier+' · '+codec:
+    $('stageFormat').textContent=!spec?codec:codec==='MP3'?codec+' · '+spec.describe:
+      spec.kind==='Dsd'?'DSD'+spec.dsdMultiplier+' · '+codec:
       codec+' · '+(spec.kind==='Lossless'?spec.bitDepth+' bit · ':'')+spec.sampleRate/1000+' kHz';
     for(const [id,text] of [['stageTitle',t.title],['stageArtist',credit(t.artist)],['stageAlbum',credit(t.album)]]) {
       $(id).title=$(id).textContent=text;

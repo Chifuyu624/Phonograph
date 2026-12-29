@@ -17,7 +17,7 @@ internal static class Program
     private static bool paused;
     private static readonly CancellationTokenSource Stop = new();
 
-    internal static bool Supported(string path) => Path.GetExtension(path).ToLowerInvariant() is ".flac" or ".wav" or ".dsf" or ".alac" or ".m4a";
+    internal static bool Supported(string path) => Path.GetExtension(path).ToLowerInvariant() is ".flac" or ".wav" or ".dsf" or ".alac" or ".m4a" or ".mp3";
     internal static bool Local(string p)
     {
         if (string.IsNullOrWhiteSpace(p) || !Path.IsPathFullyQualified(p) || p.StartsWith(@"\\") || p.Contains("://")) return false;
