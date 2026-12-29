@@ -10,7 +10,7 @@ namespace Phonograph.Audio.Dsd;
 // and drain. Never run the payload through BufferedOutput's PCM zero filler.
 internal sealed class DopOutput : IWaveProvider
 {
-    internal const byte Silence = 0x69;
+    internal const byte Silence = DsdBlocks.SilenceMsb;
     private readonly byte[] _payload = new byte[4096 * 4];
     private readonly BufferedOutput _source;
     private readonly bool _asio;

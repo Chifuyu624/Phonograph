@@ -9,6 +9,7 @@ namespace Phonograph.Audio.Dsd;
 // Each logical block holds one 4096-byte plane per channel in source bit order.
 internal sealed class DsdBlocks
 {
+    internal const byte SilenceMsb = 0x69;
     private readonly Stream _file;
     private readonly byte[] _interleaved;
     internal DsfHeader Header { get; }
@@ -51,7 +52,7 @@ internal sealed class DsdBlocks
         {
             int count = (int)Math.Min(Header.DataLength - offset, size);
             _file.ReadExactly(_interleaved.AsSpan(0, count));
-            if (count != size) dest[..size].Fill(DopOutput.Silence);
+            if (count != size) dest[..size].Fill(SilenceMsb);
             for (int ch = 0; ch < channels; ch++)
             {
                 int to = ch * plane;
