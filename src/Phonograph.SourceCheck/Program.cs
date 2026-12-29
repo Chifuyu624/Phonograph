@@ -17,7 +17,8 @@ internal static class Program
     private static bool paused;
     private static readonly CancellationTokenSource Stop = new();
 
-    internal static bool Supported(string path) => Path.GetExtension(path).ToLowerInvariant() is ".flac" or ".wav" or ".dsf" or ".alac" or ".m4a" or ".mp3";
+    private static bool IsDsd(string path) => Path.GetExtension(path).ToLowerInvariant() is ".dsf" or ".dff";
+    internal static bool Supported(string path) => Path.GetExtension(path).ToLowerInvariant() is ".flac" or ".wav" or ".dsf" or ".dff" or ".alac" or ".m4a" or ".mp3";
     internal static bool Local(string p)
     {
         if (string.IsNullOrWhiteSpace(p) || !Path.IsPathFullyQualified(p) || p.StartsWith(@"\\") || p.Contains("://")) return false;
@@ -88,8 +89,8 @@ internal static class Program
             throw new ArgumentException("报告需为本机 HTML，片段数量为 4～96");
         if (jsonCopy && indexes.Contains(Path.ChangeExtension(output,".json"),StringComparer.OrdinalIgnoreCase))
             throw new ArgumentException("报告的 JSON 不能覆盖输入索引");
-        var inputs = items.Where(x=>!string.IsNullOrWhiteSpace(x.Path) && (!onlyDsd || x.Path.EndsWith(".dsf",StringComparison.OrdinalIgnoreCase)))
-            .DistinctBy(e=>e.Path,StringComparer.OrdinalIgnoreCase).OrderByDescending(e=>e.Path.EndsWith(".dsf",StringComparison.OrdinalIgnoreCase)).ToList();
+        var inputs = items.Where(x=>!string.IsNullOrWhiteSpace(x.Path) && (!onlyDsd || IsDsd(x.Path)))
+            .DistinctBy(e=>e.Path,StringComparer.OrdinalIgnoreCase).OrderByDescending(e=>IsDsd(e.Path)).ToList();
         if (inputs.Count == 0) throw new ArgumentException("没有可用条目。可指定 --library、--folder 目录、音频文件或 --compare 文件1 文件2。");
         string template = ReportTemplate();
         if(!template.Contains("__REPORT_JSON__")) throw new InvalidDataException("报告模板无效");
@@ -153,7 +154,7 @@ internal static class Program
 
     internal static Track Inspect(Entry entry,int windows,string cache,bool refresh,ref int reused,CancellationToken token)
     {
-            if (windows == 0) windows = entry.Path.EndsWith(".dsf",StringComparison.OrdinalIgnoreCase) ? 72 : 36;
+            if (windows == 0) windows = IsDsd(entry.Path) ? 72 : 36;
             Track track;
             try { track = Scan(entry.Path, windows, cache, refresh, ref reused, token); }
             catch (Exception e) when(e is not OperationCanceledException and not OutOfMemoryException)

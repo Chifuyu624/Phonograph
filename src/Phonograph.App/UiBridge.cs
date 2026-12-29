@@ -1149,6 +1149,7 @@ namespace Phonograph.App
                 ["kind"] = spec.Kind.ToString(),
                 ["isHiRes"] = spec.IsHiRes,
                 ["dsdMultiplier"] = spec.DsdMultiplier,
+                ["dstCompressed"] = spec.DstCompressed,
                 ["describe"] = spec.Describe(),
             };
         }
@@ -1164,6 +1165,7 @@ namespace Phonograph.App
                 ["driverInUse"] = bp.AsioDriver,
                 ["isBitPerfect"] = bp.IsBitPerfect,
                 ["isDop"] = bp.IsDop,
+                ["dopReason"] = bp.DopReason,
                 ["exclusiveMode"] = bp.ExclusiveMode,
                 ["rateMatches"] = bp.RateMatches,
                 ["depthSufficient"] = bp.DepthSufficient,

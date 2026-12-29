@@ -13,12 +13,24 @@ public static partial class TagReader
     private const int MaxTag = 64 * 1024 * 1024;
     private static readonly Encoding StrictUtf8 = new UTF8Encoding(false, true);
 
-    private static TagResult ReadId3(string path, bool dsf, bool lyricsOnly = false)
+    private static TagResult ReadId3(string path, bool dsf, bool lyricsOnly = false, bool dff = false)
     {
         var result = new TagResult();
         using var file = File.OpenRead(path);
         Span<byte> header = stackalloc byte[10];
-        if (dsf)
+        long end = file.Length;
+        if (dff)
+        {
+            var info = Audio.Dsd.DffFile.Read(file);
+            if (!lyricsOnly)
+            {
+                result.Title = info.Title;
+                result.Artist = info.Artist;
+            }
+            file.Position = info.TagOffset;
+            end = info.TagOffset + info.TagLength;
+        }
+        else if (dsf)
         {
             if (file.Length < 28) return result;
             file.ReadExactly(header[..4]);
@@ -29,12 +41,12 @@ public static partial class TagReader
             if (offset < 28 || offset > file.Length - 10) return result;
             file.Position = offset;
         }
-        if (file.Length - file.Position >= 10)
+        if (end - file.Position >= 10)
         {
             file.ReadExactly(header);
             int size = SyncSafe(header[6..]);
             if (header[..3].SequenceEqual("ID3"u8) && header[3] is >= 2 and <= 4 &&
-                size is > 0 and <= MaxTag && size <= file.Length - file.Position)
+                size is > 0 and <= MaxTag && size <= end - file.Position)
             {
                 int version = header[3], flags = header[5];
                 if (version < 4 && (flags & 0x80) != 0)
@@ -48,7 +60,7 @@ public static partial class TagReader
                 else ReadFrames(file, file.Position + size, version, flags, lyricsOnly, result);
             }
         }
-        if (!dsf && !lyricsOnly && file.Length >= 128) ReadV1(file, result);
+        if (!dsf && !dff && !lyricsOnly && file.Length >= 128) ReadV1(file, result);
         return result;
     }
 

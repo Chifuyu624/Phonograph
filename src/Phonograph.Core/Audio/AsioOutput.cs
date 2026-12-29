@@ -54,7 +54,7 @@ namespace Phonograph.Audio
                 try { info.OutputChannels = asio.DriverOutputChannelCount; } catch { }
                 try { info.InputChannels = asio.DriverInputChannelCount; } catch { }
 
-                foreach (int r in new[] { 44100, 48000, 88200, 96000, 176400, 192000, 352800, 384000 })
+                foreach (int r in new[] { 44100, 48000, 88200, 96000, 176400, 192000, 352800, 384000, 705600, 768000 })
                 {
                     try { if (asio.IsSampleRateSupported(r)) info.SupportedRates.Add(r); } catch { }
                 }

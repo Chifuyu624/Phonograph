@@ -18,7 +18,7 @@ internal abstract class AnalysisInput : IDisposable
     public virtual int VerifyPadding(CancellationToken token) => 0;
     public static AnalysisInput Open(string path) => Path.GetExtension(path).ToLowerInvariant() switch
     {
-        ".dsf" => DsdInput.OpenDsf(path),
+        ".dsf" or ".dff" => DsdInput.OpenDsd(path),
         ".flac" or ".wav" or ".m4a" or ".alac" or ".mp3" => PcmInput.OpenPcm(path),
         _ => throw new NotSupportedException("暂不支持此容器")
     };
@@ -105,10 +105,11 @@ internal sealed class DsdInput : AnalysisInput
 {
     private readonly FileStream source;
     private readonly DsfHeader header;
+    private readonly DsdBlocks blocks;
     private readonly int stepBytes;
     private readonly double[][] lookup;
 
-    public static DsdInput OpenDsf(string path)
+    public static DsdInput OpenDsd(string path)
     {
         var s = File.OpenRead(path);
         try { return new DsdInput(s); }
@@ -117,7 +118,8 @@ internal sealed class DsdInput : AnalysisInput
     private DsdInput(FileStream stream)
     {
         source = stream;
-        header = DsfHeader.Read(source);
+        blocks = new DsdBlocks(source);
+        header = blocks.Header;
         IsDsd = true;
         OriginalRate = header.SampleRate;
         Channels = header.Channels;
@@ -155,8 +157,7 @@ internal sealed class DsdInput : AnalysisInput
         int bytes = (frames - 1) * stepBytes + lookup.Length;
         int groups = (offset + bytes + block - 1) / block;
         byte[] packed = new byte[groups * block * Channels];
-        source.Position = header.DataOffset + index / block * block * Channels;
-        source.ReadExactly(packed);
+        blocks.Read(index / block, packed);
         var result = new double[Channels][];
         var channel = new byte[groups * block];
         for (int ch = 0; ch < Channels; ch++)

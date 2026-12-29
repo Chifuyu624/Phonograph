@@ -141,7 +141,7 @@ internal sealed class Track
         Status = "uncertain";
         Cutoff = 0;
         if (Format.StartsWith("DSD",StringComparison.Ordinal))
-            Notes.Add(UiLanguage.T("直接抽取 DSF 原始位流，独立宽带滤波后观察至 96 kHz。超声区可能以噪声为主，无法据此认证原生 DSD。"));
+            Notes.Add(UiLanguage.T("直接抽取 DSD 原始位流，独立宽带滤波后观察至 96 kHz。超声区可能以噪声为主，无法据此认证原生 DSD。"));
         else if (Format == "MP3")
             Notes.Add(UiLanguage.T("MP3 使用有损压缩，频带截止可能来自编码器。仅展示解码频谱，不判断升频或原始位深。"));
         else if (Bits == 0)

@@ -73,6 +73,7 @@ namespace Phonograph.Audio
 
         /// <summary>仅在 DoP 输出校验通过时置位，不能据此判断 DAC 是否锁定。</summary>
         public bool IsDop { get; set; }
+        public string DopReason { get; set; }
 
         public bool IsBitPerfect =>
             (!SourceIsDsd || IsDop)

@@ -329,7 +329,7 @@
     const current = t.path===state.currentPath;
     const spec = /\.mp3$/i.test(t.path) ? 'MP3'+(t.spec?.variableBitRate?' · VBR':
       t.spec?.bitRateKbps?' · '+t.spec.bitRateKbps+' kbps':''):
-      t.spec?.kind==='Dsd'?'DSD'+t.spec.dsdMultiplier:
+      t.spec?.kind==='Dsd'?'DSD'+t.spec.dsdMultiplier+(t.spec.dstCompressed?' · DST':''):
       t.spec?.kind==='Lossy'?t.spec.sampleRate/1000+' kHz':
       t.spec ? t.spec.bitDepth+' bit · '+(t.spec.sampleRate/1000)+' kHz':'';
     return '<div class="row'+(current?' playing':'')+(compact?' compact':'')+'" data-i="'+i+'" data-id="'+t._index+'">'+
@@ -871,6 +871,14 @@
       (source.sampleRate/1000)+' kHz · '+source.bitDepth+(" "+tr("位 ·")+" ")+source.channels+(" "+tr("声道")):source?.describe || '';
     $('targetLabel').textContent=bp?.exclusiveMode?tr("驱动"):tr("混音");
     $('targetFormat').textContent=audioDescription(bp?.outputFormat) || '';
+    const fallback=$('dopFallback');
+    fallback.hidden=!(active && bp.sourceIsDsd && !bp.isDop && bp.dopReason);
+    if(!fallback.hidden){
+      const mult=source?.dsdMultiplier;
+      const carrier=[64,128,256].includes(mult)?tr("DoP 需要 {0} kHz",mult*44100/16000):'';
+      const cap=bp.dopReason==='超过所选 DoP 上限' && data.dopLimit?' DSD'+data.dopLimit:'';
+      fallback.textContent=[carrier,audioDescription(bp.dopReason)+cap].filter(Boolean).join(' · ');
+    }
     $('outDiag').textContent=active?[bp.deviceName,bp.isDop?tr("未验证 DAC 锁定"):audioDescription(bp.reason || bp.explain),
       data.asioRelayRate?(tr("缓冲")+" ")+data.asioBufferedMs+(" "+tr("ms · 欠载")+" ")+data.asioUnderrun+(document.documentElement.lang==="zh-CN"?" 次":""):''].filter(Boolean).join('\n'):'';
   }
@@ -1009,7 +1017,7 @@
     $('dopConsent').hidden=!confirm;
     $('applyOutput').disabled=(backend==='asio' && !id) || (confirm && !$('confirmDop').checked);
     $('dopHelp').textContent=!available?tr("直通需开启位完美，并指定 ASIO 驱动或 WASAPI 独占设备。"):
-      !max?tr("双声道 DSF 可选 DoP 直通。请按解码器支持的最高 DoP 规格选择。"):
+      !max?tr("双声道 DSF 和未压缩 DFF 可选 DoP 直通。请按解码器支持的最高 DoP 规格选择。"):
       (tr("最高载波")+" ")+(max*44.1/16)+(" "+tr("kHz。直通需 100% 音量，调低音量或格式不匹配时转为 PCM。设备若无法识别 DoP 可能产生噪声，首次使用请先断开耳机。"));
   }
   $('dopLimit').onchange=()=>{ $('confirmDop').checked=false; updateDop(); };
@@ -1084,7 +1092,9 @@
   }
   function route(type,data) {
     // Only translate host status fields. Lyrics, tags, names and user prompts are data.
-    if (type==='notice' || type==='error' || type==='sourceCheckError')data.text=tr(data.text);
+    if (type==='notice' || type==='error' || type==='sourceCheckError')
+      data.text=data.text?.startsWith('DoP 未开启，改用 PCM · ') || data.text?.endsWith(' · 此 DFF 使用 DST 压缩，暂不支持播放')
+        ?audioDescription(data.text):tr(data.text);
     if (typeof data.error==='string')data.error=tr(data.error);
     if (type==='analysis' || type==='modelStatus')data.message=tr(data.message);
     if (type==='lyrics' && data.source)data.source=tr(data.source);

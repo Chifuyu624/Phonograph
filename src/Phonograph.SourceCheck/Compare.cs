@@ -62,7 +62,7 @@ internal static class VersionComparison
         {
             文件甲 = Path.GetFileName(first), 文件乙 = Path.GetFileName(second),
             结论 = result,
-            方法 = UiLanguage.T("声道平均后在约 4 kHz 以下对齐，首次搜索前后 8 秒，匹配后在该偏移前后 0.5 秒复核。DSF 使用带限 PCM。"),
+            方法 = UiLanguage.T("声道平均后在约 4 kHz 以下对齐，首次搜索前后 8 秒，匹配后在该偏移前后 0.5 秒复核。DSD 使用带限 PCM。"),
             说明 = UiLanguage.T("偏移为乙减甲，正值表示乙更晚。电平差为乙相对甲的 RMS 差值。残差为逐段校准增益及极性后相对信号的能量比，下限 -120 dB。"),
             限制 = UiLanguage.T("仅反映抽样片段的低中频相似程度。无法证明母带来源、原生规格或音质优劣。左右声道相互抵消、重复节奏和过短片段会影响匹配。"),
             每段秒数 = tested == 0 ? 0 : Math.Round((double)size / Rate, 3),

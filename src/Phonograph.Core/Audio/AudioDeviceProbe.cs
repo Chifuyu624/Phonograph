@@ -32,7 +32,7 @@ public sealed class OutputDeviceInfo
 
 public static class AudioDeviceProbe
 {
-    private static readonly int[] Rates = { 44100, 48000, 88200, 96000, 176400, 192000, 352800, 384000 };
+    private static readonly int[] Rates = { 44100, 48000, 88200, 96000, 176400, 192000, 352800, 384000, 705600, 768000 };
 
     internal static IEnumerable<PcmFormat> Candidates(int rate, int channels)
     {

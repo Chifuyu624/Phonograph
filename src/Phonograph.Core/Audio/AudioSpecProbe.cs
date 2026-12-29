@@ -16,7 +16,7 @@ namespace Phonograph.Audio
     ///
     /// 各格式头部位置（均已用本机真实文件验证）：
     ///   FLAC —— "fLaC" 之后是 STREAMINFO 块，采样率/位深/声道打包在固定偏移
-    ///   DSF  —— 见 DsfHeader（采样率/声道为独立字段）
+    ///   DSF / DFF —— 从容器头读取原始采样率、声道和压缩标志
     ///   WAV  —— "RIFF"..."fmt " 块
     ///   MP3 —— 跳过 ID3，检查音频帧和可变码率标记
     ///   M4A 等 —— 回退到打开解码器读格式
@@ -32,7 +32,8 @@ namespace Phonograph.Audio
                 switch (ext)
                 {
                     case ".flac": return ProbeFlac(path);
-                    case ".dsf": return ProbeDsf(path);
+                    case ".dsf": return ProbeDsd(path, false);
+                    case ".dff": return ProbeDsd(path, true);
                     case ".wav": return ProbeWav(path);
                     case ".mp3": return Mp3PcmReader.Probe(path) ?? ProbeByDecoder(path);
                     default: return ProbeByDecoder(path);
@@ -82,11 +83,14 @@ namespace Phonograph.Audio
             }
         }
 
-        private static AudioSpec ProbeDsf(string path)
+        private static AudioSpec ProbeDsd(string path, bool dff)
         {
-            var h = DsfHeader.Read(path);
+            using var file = File.OpenRead(path);
+            var info = dff ? DffFile.Read(file) : null;
+            var h = info?.Header ?? DsfHeader.Read(file);
             return new AudioSpec
             {
+                DstCompressed = info?.IsDst == true,
                 SampleRate = DsdPcmRate(h.SampleRate),
                 BitDepth = 32,
                 Channels = h.Channels,

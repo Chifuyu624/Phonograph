@@ -20,6 +20,7 @@ namespace Phonograph.Library
     ///   FLAC   —— Vorbis Comment 块 + PICTURE 块（本机 488 个 .flac 全属此类）
     ///   M4A/MP4—— iTunes 风格 ilst 原子（本机 33 个 .m4a）
     ///   MP3    —— ID3v2、ID3v1，DSF 使用文件尾的 ID3v2
+    ///   DFF    —— DIIN 和 ID3 块
     ///   WAV    —— 仅读格式头，标签较少
     ///
     /// 解析失败一律返回空结果并回退到文件名，绝不让扫描因单个坏文件中断。
@@ -56,6 +57,7 @@ namespace Phonograph.Library
                     case ".mp4":
                     case ".alac": return ReadMp4(path);
                     case ".dsf": return ReadId3(path, dsf: true);
+                    case ".dff": return ReadId3(path, dsf: false, dff: true);
                     case ".mp3": return ReadId3(path, dsf: false);
                     default: return new TagResult();
                 }
@@ -95,6 +97,7 @@ namespace Phonograph.Library
                 ".flac" => ReadFlac(path, true).Lyrics,
                 ".mp4" or ".m4a" or ".alac" => ReadMp4(path, true).Lyrics,
                 ".dsf" => ReadId3(path, dsf: true, lyricsOnly: true).Lyrics,
+                ".dff" => ReadId3(path, dsf: false, lyricsOnly: true, dff: true).Lyrics,
                 ".mp3" => ReadId3(path, dsf: false, lyricsOnly: true).Lyrics,
                 _ => null
             };

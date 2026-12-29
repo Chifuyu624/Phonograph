@@ -35,6 +35,7 @@ namespace Phonograph.Audio
 
         /// <summary>DSD 倍数（64 / 128 / 256...），由 DsdRate/44100 得出。</summary>
         public int DsdMultiplier { get; set; }
+        public bool DstCompressed { get; set; }
 
         public SampleKind Kind { get; set; } = SampleKind.Unknown;
 
@@ -52,7 +53,8 @@ namespace Phonograph.Audio
             }
             if (Kind == SampleKind.Dsd)
             {
-                return "DSD" + DsdMultiplier + " " + (DsdRate / 1000.0).ToString("F1") + "kHz " + Channels + "ch";
+                return "DSD" + DsdMultiplier + " " + (DsdRate / 1000.0).ToString("F1") + "kHz " + Channels + "ch" +
+                    (DstCompressed ? " · DST" : "");
             }
             return (SampleRate / 1000.0).ToString(SampleRate % 1000 == 0 ? "F0" : "F1") + "kHz/"
                 + BitDepth + "bit/" + Channels + "ch";

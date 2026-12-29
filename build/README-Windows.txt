@@ -1,7 +1,8 @@
-Phonograph · Windows x64 · v0.1.0-rc.3-local
+Phonograph · Windows x64 · v0.1.0-rc.4-local
 
 解压整个文件夹。双击顶层 Phonograph.exe 启动，保留 player 子目录。
 普通启动会沿用当前用户的曲库和设置。测试空曲库请用 Test-Phonograph.cmd。
+升级后要加入 .dff，请在设置中重新扫描音乐文件夹。DST 压缩 DFF 暂不支持播放。
 请先退出旧版并解压到新目录。需要 .NET Framework 4.8 和 WebView2 Runtime。
 如果提示缺少 WebView2，点击下载并运行安装程序，装好后播放器将自动继续启动。
 完整版的听感分析另需 Visual C++ x64 运行库。出现提示时请安装后重试。
@@ -11,6 +12,7 @@ Phonograph · Windows x64 · v0.1.0-rc.3-local
 也可自行将对应版本的官方 ZIP 放入顶层 offline 文件夹。详见配套源码 BUILDING.md。
 不要转发本机运行时缓存、测试资料或 offline 文件夹。
 
+After upgrading, rescan your music folders to add .dff files. DST playback is not supported.
 Extract the full folder and open the top-level Phonograph.exe. Close previous
 versions first. Regular launches reuse your library and settings. To test with
 an isolated profile, use Test-Phonograph.cmd. Requires .NET Framework 4.8 and

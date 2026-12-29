@@ -590,7 +590,7 @@ namespace Phonograph.Audio
             try
             {
                 _dopReason = null;
-                if (spec.Kind == SampleKind.Dsd && DopLimit > 0 &&
+                if (spec.Kind == SampleKind.Dsd &&
                     TryOpenDop(path, spec, start, paused, version)) return;
 
                 if (_backend == OutputBackend.Asio && !string.IsNullOrEmpty(_asioDriver))
@@ -745,7 +745,8 @@ namespace Phonograph.Audio
             if (spec.Kind == SampleKind.Dsd)
             {
                 reasons.Add("DSD 转 PCM");
-                if (_dopReason != null) reasons.Add(_dopReason);
+                bp.DopReason = _dopReason ?? DopBlockReason(spec, DopLimit, _volume, _bitPerfectMode);
+                if (bp.DopReason != null) reasons.Add(bp.DopReason);
             }
             else if (!lossless) reasons.Add("解码后的 PCM，未验证源精度");
             if (_outputRate != spec.SampleRate) reasons.Add("已重采样");

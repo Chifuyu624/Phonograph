@@ -1,4 +1,11 @@
-# Phonograph v0.1.0-rc.3-local
+# Phonograph v0.1.0-rc.4-local
+
+- **DFF**　重新扫描曲库即可导入。未压缩 DFF 支持播放、进度定位、音源分析和听感分析。可读取 DIIN 和 ID3 标签。DST 压缩的 DFF 可以入库，暂不支持播放。
+- **DSD 直通诊断**　转为 PCM 时，打开播放栏的输出面板查看所需的 DoP 载波和实际回退原因。区分自选上限、ASIO 驱动拒绝采样率和查询失败。仅在设备明确支持对应的 DoP 规格时选择该档。
+
+Rescan music folders to import DFF. Uncompressed DFF supports PCM playback, seeking, DoP, source analysis and local mood analysis. DST-compressed files are indexed only. The output panel now explains DoP fallback, including the required carrier rate, configured limit and ASIO rate checks.
+
+## Phonograph v0.1.0-rc.3-local
 
 - **MP3**　补读 ID3 标签、内嵌封面和歌词，显示码率。改进可变码率文件的进度定位，单声道录音通过左右声道播放。音源分析仅展示解码频谱。
 - **DSF 直通**　修复部分双声道 DSF 因每声道采样数不能被 8 整除而回退到 PCM 的问题。保留全部有效采样，仅在输出的最后一帧补齐 DSD 静音。设备仍需支持对应的 DoP 载波。

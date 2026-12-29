@@ -16,7 +16,7 @@ namespace Phonograph.Audio
         public static readonly string[] SupportedExtensions =
         {
             ".flac", ".wav", ".m4a", ".aac", ".mp3", ".wma", ".aif", ".aiff", ".alac",
-            ".dsf",
+            ".dsf", ".dff",
         };
 
         /// <summary>DSD 转 PCM 的目标采样率。176.4kHz 与 44.1kHz 家族整数对齐。</summary>
@@ -58,10 +58,10 @@ namespace Phonograph.Audio
                 }
             }
 
-            if (ext == ".dsf")
+            if (ext is ".dsf" or ".dff")
             {
-                var header = DsfHeader.Read(path);
                 var reader = new DsfPcmReader(path, DsdPcmRate);
+                var header = reader.Header;
                 spec = new AudioSpec
                 {
                     SampleRate = reader.WaveFormat.SampleRate,

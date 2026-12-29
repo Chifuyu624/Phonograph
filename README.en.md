@@ -32,6 +32,7 @@ Open **Assets** under the version you want on the [releases page](https://github
 ![Library with playlists, albums and recent tracks from a fictional collection](docs/library.png)
 
 - **MP3.** Play CBR and VBR files with ID3 tags, embedded artwork and lyrics. Existing MP3 entries refresh in the background after an upgrade. Source Analysis shows the decoded spectrum and skips upsampling and bit-depth checks for MP3.
+- **DSD.** Play DSF and uncompressed DFF. Rescan music folders after upgrading to import DFF. DST-compressed files are indexed only. Stereo DSD64, DSD128 and DSD256 require DoP carriers of 176.4, 352.8 and 705.6 kHz respectively. Check the DAC's DoP rating separately from its Native DSD rating. Open the output panel to see why playback switched to PCM.
 - **Library.** Merge alternate artist and album names, assign artwork or select multiple tracks to correct artist credits. These changes stay in the local library. The original files remain untouched.
 - **Queue.** Play a track next or add it to the end. Drag songs to reorder them, or switch to playback history.
 - **Lyrics.** Click the artwork in the playback bar to open the full player. Import an LRC or TXT file and adjust timing.

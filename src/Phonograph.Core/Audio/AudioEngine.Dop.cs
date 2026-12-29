@@ -42,11 +42,28 @@ public sealed partial class AudioEngine
         return spec.DsdRate / 44100 > limit ? "超过所选 DoP 上限" : null;
     }
 
+    internal static void RequireDopRate(Func<int, bool> supports, int rate)
+    {
+        bool accepted;
+        try { accepted = supports(rate); }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException("无法查询 ASIO 载波采样率", ex);
+        }
+        if (!accepted) throw new NotSupportedException("ASIO 驱动不支持所需载波采样率");
+    }
+
     private bool TryOpenDop(string path, AudioSpec spec, TimeSpan start, bool paused, int version)
     {
-        _dopReason = DopBlockReason(spec, DopLimit, _volume, _bitPerfectMode);
-        if (_dopReason != null) return false;
+        int limit = DopLimit;
         int rate = spec.DsdRate / 16;
+        _dopReason = DopBlockReason(spec, limit, _volume, _bitPerfectMode);
+        string attempt = $"DSD{spec.DsdRate / 44100} · DoP {rate} Hz · {_backend} · limit={limit}";
+        if (_dopReason != null)
+        {
+            AudioEngineLog($"{attempt} · PCM · {_dopReason}");
+            return false;
+        }
         bool asio = _backend == OutputBackend.Asio;
         try
         {
@@ -61,7 +78,8 @@ public sealed partial class AudioEngine
                 var driver = new AsioOut(_asioDriver);
                 _output = driver;
                 _outputName = _asioDriver;
-                if (!SupportsRate(driver, rate)) throw new NotSupportedException($"{rate / 1000d} kHz 不可用");
+                // A failed capability query and a negative answer are different diagnostics.
+                RequireDopRate(driver.IsSampleRateSupported, rate);
                 _dop = new DopOutput(_stream, packed, true);
                 // Exactly represent all signed 24-bit words in the existing float relay.
                 // The unity relay is private and cannot receive the player's gain slider.
@@ -79,7 +97,7 @@ public sealed partial class AudioEngine
                 _device = AudioDeviceProbe.GetDevice(_deviceId);
                 _outputName = _device.FriendlyName;
                 var target = AudioDeviceProbe.Matches(_device, packed).FirstOrDefault(f => !f.Float && f.Valid >= 24)
-                    ?? throw new NotSupportedException($"独占 {rate / 1000d} kHz 整数格式不可用");
+                    ?? throw new NotSupportedException("独占模式未找到所需的 24 位或更高整数格式");
                 _dop = new DopOutput(_stream, target, false);
                 var output = new EndTrackingPlayer(new WasapiOut(_device, AudioClientShareMode.Exclusive, false, 100));
                 _output = output;
@@ -88,15 +106,15 @@ public sealed partial class AudioEngine
                 if (!target.SameSamples(_target)) throw new NotSupportedException("独占输出格式发生变化");
                 StartWasapi(output, paused, version);
             }
-            AudioEngineLog($"DoP · {_outputName} · {_target.Describe}");
+            AudioEngineLog($"{attempt} · DoP · {_outputName} · {_target.Describe}");
             return true;
         }
         catch (Exception ex)
         {
             DisposeOutput();
             _dopReason = ex.Message;
-            string message = "DoP 未开启，改用 PCM · " + _dopReason;
-            AudioEngineLog(message);
+            string message = $"DoP 未开启，改用 PCM · {rate / 1000d:0.###} kHz · {_dopReason}";
+            AudioEngineLog($"{attempt} · {message} · {ex.GetBaseException().GetType().Name} · {ex.GetBaseException().Message}");
             Notice?.Invoke(this, message);
             return false;
         }

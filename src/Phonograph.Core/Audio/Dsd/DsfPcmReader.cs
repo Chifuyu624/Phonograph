@@ -7,7 +7,7 @@ using NAudio.Wave;
 namespace Phonograph.Audio.Dsd
 {
     /// <summary>
-    /// 把 DSF 文件当作 PCM 波形流来读，可直接交给 NAudio 播放。
+    /// 将 DSF 或非压缩 DFF 转为 PCM 波形流。DsdBlocks 将两种布局统一为分声道块。
     ///
     /// 数据布局（DSF 规范，已用真实文件验证）：
     ///   data 区以「块」为单位，每块内按声道顺序排列：
@@ -24,6 +24,7 @@ namespace Phonograph.Audio.Dsd
         public const double LowBitValue = -1.0;
 
         private readonly Stream _stream;
+        private readonly DsdBlocks _blocks;
         private readonly DsfHeader _header;
         private readonly WaveFormat _waveFormat;
         private readonly DsdDecimator[] _decimators;      // 每声道一个
@@ -57,39 +58,48 @@ namespace Phonograph.Audio.Dsd
         {
             _stream = stream;
             _ownsStream = ownsStream;
-            _header = DsfHeader.Read(stream);
-
-            _waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(outputRate, _header.Channels);
-
-            _bytesPerChannelPerBlock = _header.BlockSizePerChannel;
-            int bytesPerBlock = _bytesPerChannelPerBlock * _header.Channels;
-
-            // 每声道每块可解出的 DSD 采样数（bit 数）
-            int bitsPerChannelPerBlock = _bytesPerChannelPerBlock * 8;
-
-            // 完整块数量（最后一块可能不满，但 DSF 通常按块对齐）
-            _blockCount = 1 + (_header.SampleCount - 1) / bitsPerChannelPerBlock;
-
-            _decimators = new DsdDecimator[_header.Channels];
-            _bitBuffers = new double[_header.Channels][];
-            _pcmBuffers = new float[_header.Channels][];
-            for (int ch = 0; ch < _header.Channels; ch++)
+            try
             {
-                _decimators[ch] = new DsdDecimator(_header.SampleRate, outputRate);
-                _bitBuffers[ch] = new double[bitsPerChannelPerBlock];
-                _pcmBuffers[ch] = new float[bitsPerChannelPerBlock];   // 抽取后一定更少，够用
+                _blocks = new DsdBlocks(stream);
+                _header = _blocks.Header;
+
+                _waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(outputRate, _header.Channels);
+
+                _bytesPerChannelPerBlock = _header.BlockSizePerChannel;
+                int bytesPerBlock = _bytesPerChannelPerBlock * _header.Channels;
+
+                // 每声道每块可解出的 DSD 采样数（bit 数）
+                int bitsPerChannelPerBlock = _bytesPerChannelPerBlock * 8;
+
+                // 完整块数量（最后一块可能不满，但 DSF 通常按块对齐）
+                _blockCount = 1 + (_header.SampleCount - 1) / bitsPerChannelPerBlock;
+
+                _decimators = new DsdDecimator[_header.Channels];
+                _bitBuffers = new double[_header.Channels][];
+                _pcmBuffers = new float[_header.Channels][];
+                for (int ch = 0; ch < _header.Channels; ch++)
+                {
+                    _decimators[ch] = new DsdDecimator(_header.SampleRate, outputRate);
+                    _bitBuffers[ch] = new double[bitsPerChannelPerBlock];
+                    _pcmBuffers[ch] = new float[bitsPerChannelPerBlock];   // 抽取后一定更少，够用
+                }
+
+                _blockBuffer = new byte[bytesPerBlock];
+                _interleaved = new float[bitsPerChannelPerBlock * _header.Channels];
+                _interleavedCount = 0;
+                _interleavedRead = 0;
+
+                // 总帧数：采样数按抽取比换算（用实际抽取比，避免与头信息不一致）
+                int ratio = _header.SampleRate / outputRate;
+                _totalFrames = _header.SampleCount / ratio;
+
+                SeekToFrame(0);
             }
-
-            _blockBuffer = new byte[bytesPerBlock];
-            _interleaved = new float[bitsPerChannelPerBlock * _header.Channels];
-            _interleavedCount = 0;
-            _interleavedRead = 0;
-
-            // 总帧数：采样数按抽取比换算（用实际抽取比，避免与头信息不一致）
-            int ratio = _header.SampleRate / outputRate;
-            _totalFrames = _header.SampleCount / ratio;
-
-            SeekToFrame(0);
+            catch
+            {
+                if (ownsStream) stream.Dispose();
+                throw;
+            }
         }
 
         private readonly bool _ownsStream;
@@ -126,7 +136,6 @@ namespace Phonograph.Audio.Dsd
             _discardFrames = checked((int)(frame - block * bitsPerChannelPerBlock / ratio + delay));
 
             _currentBlock = block;
-            _stream.Position = _header.DataOffset + block * (long)_blockBuffer.Length;
 
             // 关键：必须清空抽取器历史，否则 seek 后前几百个采样会带旧数据（爆音）
             for (int ch = 0; ch < _decimators.Length; ch++) _decimators[ch].Reset();
@@ -141,7 +150,7 @@ namespace Phonograph.Audio.Dsd
         {
             // Drain the filter beyond the last real sample using zero amplitude.
             // Reading the file's zero bits here would inject full-scale negative DC.
-            if (_currentBlock < _blockCount) _stream.ReadExactly(_blockBuffer);
+            if (_currentBlock < _blockCount) _blocks.Read(_currentBlock, _blockBuffer);
             int channels = _header.Channels;
             int perCh = _bytesPerChannelPerBlock;
             int bits = perCh * 8;

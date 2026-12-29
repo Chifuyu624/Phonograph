@@ -204,7 +204,7 @@ internal sealed class ListeningAnalysis : IDisposable
         using var worker = new Worker(_exe, token, _log);
         await worker.Start();
         // DSD decimation takes considerably longer. Make the faster results usable first.
-        foreach (var path in pending.OrderBy(p => p.EndsWith(".dsf", StringComparison.OrdinalIgnoreCase)))
+        foreach (var path in pending.OrderBy(p => Path.GetExtension(p).ToLowerInvariant() is ".dsf" or ".dff"))
         {
             token.ThrowIfCancellationRequested();
             Report("running", path);

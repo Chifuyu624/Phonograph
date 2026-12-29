@@ -11,6 +11,7 @@ namespace Phonograph.Audio.Dsd;
 internal sealed class DsfPayloadReader : WaveStream
 {
     private readonly Stream _file;
+    private readonly DsdBlocks _blocks;
     private readonly DsfHeader _header;
     private readonly byte[] _block = new byte[8192];
     private long _loaded = -1, _frame;
@@ -28,7 +29,8 @@ internal sealed class DsfPayloadReader : WaveStream
         _file = File.OpenRead(path);
         try
         {
-            _header = DsfHeader.Read(_file);
+            _blocks = new DsdBlocks(_file);
+            _header = _blocks.Header;
             if (_header.Channels != 2 || _header.ChannelType != 2 ||
                 _header.SampleRate != rate * 16 ||
                 rate is not (176400 or 352800 or 705600))
@@ -49,8 +51,7 @@ internal sealed class DsfPayloadReader : WaveStream
             long block = _frame / 2048;
             if (block != _loaded)
             {
-                _file.Position = _header.DataOffset + block * _block.Length;
-                _file.ReadExactly(_block);
+                _blocks.Read(block, _block);
                 _loaded = block;
             }
             int index = (int)(_frame % 2048) * 2;

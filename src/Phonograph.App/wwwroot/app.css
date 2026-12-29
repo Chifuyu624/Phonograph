@@ -202,6 +202,7 @@ dialog input[type=checkbox] {accent-color:var(--accent)}
 #signalPath {margin-top:10px;padding-top:8px;border-top:1px solid var(--border)}
 #signalPath div {display:flex;gap:16px;line-height:1.9}
 #signalPath span {color:var(--text-dim);flex:none}
+#dopFallback {margin:7px 0 0;padding:7px 10px;border-left:2px solid var(--accent);background:var(--bg-hover);border-radius:3px;line-height:1.5;font-size:13px;overflow-wrap:anywhere}
 .end {justify-content:flex-end;margin-top:21px}
 #choices {overflow:auto;max-height:46vh;margin:12px -6px 0}
 #choices label {display:flex;gap:10px;align-items:center;cursor:pointer;padding:6px;border-radius:8px}

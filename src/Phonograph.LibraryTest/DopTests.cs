@@ -8,7 +8,7 @@ using Phonograph.Audio.Dsd;
 internal static class DopTests
 {
     // Asymmetric bit patterns, different channels, one valid byte in the last block.
-    private static string Fixture(int order, int rate, int tail = 8, int layout = 2)
+    internal static string Fixture(int order, int rate, int tail = 8, int layout = 2)
     {
         var path = Path.Combine(AppContext.BaseDirectory, "test-audio", $"dsd-{order}-{rate}-{tail}-{layout}.dsf");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -63,6 +63,16 @@ internal static class DopTests
             AudioEngine.DopBlockReason(spec,128,0,true)!=null &&
             AudioEngine.DopBlockReason(spec,128,0.99f,true)!=null &&
             AudioEngine.DopBlockReason(spec,128,1,false)!=null, "DSD limit, mute, gain and opt-in gates");
+        spec.DsdRate = 11289600;
+        check(AudioEngine.DopBlockReason(spec,128,1,true)=="超过所选 DoP 上限" &&
+            AudioEngine.DopBlockReason(spec,256,1,true)==null, "DSD256 requires explicit 256 consent");
+        AudioEngine.RequireDopRate(rate => rate == 705600, spec.DsdRate/16);
+        bool refused = false, failed = false;
+        try { AudioEngine.RequireDopRate(_ => false,705600); }
+        catch (NotSupportedException) { refused = true; }
+        try { AudioEngine.RequireDopRate(_ => throw new IOException(),705600); }
+        catch (InvalidOperationException ex) when (ex.InnerException is IOException) { failed = true; }
+        check(refused && failed, "705600 Hz ASIO negative response is distinct from a driver error");
         foreach (int rate in new[] {176400,352800,705600})
         {
             byte[] baseline = null;
@@ -84,9 +94,9 @@ internal static class DopTests
                 }
                 foreach (int width in new[] {24,32})
                     TestOutput(path, rate, order, width, check);
-                if (rate == 352800 && order == 1)
+                if (rate >= 352800 && order == 1)
                     foreach (var type in new[]{AsioSampleType.Int24LSB, AsioSampleType.Int32LSB})
-                        TestAsio(path, type, check);
+                        TestAsio(path, type, check, rate:rate);
                 using (var fs = File.OpenWrite(path)) fs.SetLength(16384+91);
                 TestTails(rate,order,check);
                 bool rejected=false;
@@ -131,10 +141,10 @@ internal static class DopTests
         check(rejected, "DoP still rejects non-stereo channel types");
     }
 
-    private static void TestAsio(string path, AsioSampleType type, Action<bool,string> check,
-        int left=0x4069, int right=0x1069)
+    internal static void TestAsio(string path, AsioSampleType type, Action<bool,string> check,
+        int left=0x4069, int right=0x1069, int rate=352800)
     {
-        const int rate = 352800, frames = 6352;
+        const int frames = 6352;
         var reader = new DsfPayloadReader(path,rate,TimeSpan.Zero);
         var track = new BufferedTrack(path,reader,new AudioSpec(),TimeSpan.Zero);
         using var stream = new BufferedOutput(track,true);
@@ -144,7 +154,7 @@ internal static class DopTests
         var status = AsioPcmOutput.Configure(hardware.Output,2);
         int stride = status.Bits/8;
         var bytes = new byte[frames*stride];
-        for(int call=0; call<8; call++)
+        for(int call=0; call*frames<rate/10+2049+frames; call++)
         {
             hardware.Update();
             for(int ch=0; ch<2; ch++)
@@ -162,7 +172,7 @@ internal static class DopTests
                 }
             }
         }
-        check(status.Verified && status.Bits==hardware.Bits,"ASIO DoP callback "+type);
+        check(status.Verified && status.Bits==hardware.Bits,$"ASIO DoP callback {type} {rate} Hz");
     }
 
     private static void TestOutput(string path, int rate, int order, int width, Action<bool,string> check,

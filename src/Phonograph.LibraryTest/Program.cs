@@ -148,6 +148,7 @@ if(analysis>=0) AnalysisTests.Run(args[analysis+1], Check);
 LyricTests.Run(Check);
 SignalTests.Run(Check);
 DopTests.Run(Check);
+DffTests.Run(Check);
 Mp3Tests.Run(Check);
 DsdPcmTests.Run(Check);
 using(var ring=new AsioRingBuffer(48000,2))

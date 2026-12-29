@@ -215,7 +215,7 @@ internal sealed partial class AnalysisWindow : Window
                 case "refresh": await Load(entries.Select(x=>x.Path).ToArray(),true); break;
                 case "choose":
                     var open = new OpenFileDialog { Multiselect=true, Title=UiLanguage.T("选择需要分析的音频文件"),
-                        Filter=UiLanguage.T("本地音频")+"|*.flac;*.wav;*.dsf;*.m4a;*.alac;*.mp3" };
+                        Filter=UiLanguage.T("本地音频")+"|*.flac;*.wav;*.dsf;*.dff;*.m4a;*.alac;*.mp3" };
                     if(open.ShowDialog(this)==true) await Load(open.FileNames,false);
                     break;
                 case "save":
