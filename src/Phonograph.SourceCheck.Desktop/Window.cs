@@ -30,6 +30,8 @@ internal sealed partial class AnalysisWindow : Window
     private string cache => Path.Combine(folder,"source-check");
     private readonly CancellationTokenSource closing = new();
     private CancellationTokenSource? operation;
+    private CancellationTokenSource? comparison;
+    private AlignedSpectra? aligned;
     private bool busy;
     private string template = "", report = "";
     private List<Entry> entries = [];
@@ -154,6 +156,7 @@ internal sealed partial class AnalysisWindow : Window
     private async Task Load(string[]? paths, bool refresh)
     {
         if (busy) return;
+        comparison?.Cancel();
         busy = true;
         browser.Visibility = Visibility.Hidden;
         splash.Visibility = Visibility.Visible;
@@ -186,7 +189,7 @@ internal sealed partial class AnalysisWindow : Window
                 return (list,html:template.Replace("__REPORT_JSON__", Program.Serialize(list)));
             },job.Token);
             job.Token.ThrowIfCancellationRequested();
-            entries=files; measured=result.list; report=result.html;
+            entries=files; measured=result.list; report=result.html; aligned=null;
             browser.CoreWebView2.Navigate(Page);
         }
         catch(OperationCanceledException) { Restore(); }
@@ -201,6 +204,56 @@ internal sealed partial class AnalysisWindow : Window
         browser.Visibility=Visibility.Visible; splash.Visibility=Visibility.Collapsed;
     }
 
+    // Only accept indices into this window's file list. An interrupted preview
+    // cannot replace the current pair, even on a quick close and reopen.
+    private async Task CompareAtOffset(JsonElement request, bool preview)
+    {
+        int a=request.GetProperty("a").GetInt32(), b=request.GetProperty("b").GetInt32();
+        int id=request.GetProperty("id").GetInt32();
+        double ms=preview ? 0 : request.GetProperty("ms").GetDouble();
+        if (a==b || !Available(a) || !Available(b))
+        {
+            Post(new { id, failed=true });
+            return;
+        }
+        string first=entries[a].Path, second=entries[b].Path;
+        comparison?.Cancel();
+        using var job=CancellationTokenSource.CreateLinkedTokenSource(closing.Token);
+        comparison=job;
+        try
+        {
+            if (preview)
+            {
+                var intro=await Task.Run(()=>new[] {
+                    AlignedSpectra.Intro(first,job.Token),AlignedSpectra.Intro(second,job.Token)
+                },job.Token);
+                if(!job.IsCancellationRequested) Post(new { id, intro });
+            }
+            else
+            {
+                var result=await Task.Run(()=>AlignedSpectra.Measure(a,first,b,second,ms,job.Token),job.Token);
+                if(job.IsCancellationRequested) return;
+                aligned=result;
+                browser.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(new { id, result },Program.Json));
+            }
+        }
+        catch(Exception ex)
+        {
+            if(!job.IsCancellationRequested) Post(new { id, failed=true, overlap=ex is ArgumentOutOfRangeException });
+        }
+        finally { if(comparison==job) comparison=null; }
+    }
+
+    private string ExportReport(int a,int b,double offsetMs)
+    {
+        if (aligned==null) return report;
+        var pair=aligned;
+        if (pair.A==b && pair.B==a)
+            pair=pair with { A=a, B=b, OffsetMs=-pair.OffsetMs, First=pair.Second, Second=pair.First };
+        if (pair.A!=a || pair.B!=b || pair.OffsetMs!=offsetMs) return report;
+        return template.Replace("__REPORT_JSON__",Program.Serialize(measured,alignment:pair));
+    }
+
     private async void Message(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
         if (busy || e.Source != Page || closing.IsCancellationRequested) return;
@@ -211,6 +264,9 @@ internal sealed partial class AnalysisWindow : Window
             switch(m.GetProperty("action").GetString())
             {
                 case "theme": ToggleTheme(); break;
+                case "intro": await CompareAtOffset(m,true); break;
+                case "offset": await CompareAtOffset(m,false); break;
+                case "cancelOffset": comparison?.Cancel(); break;
                 case "library": await Load(null,false); break;
                 case "refresh": await Load(entries.Select(x=>x.Path).ToArray(),true); break;
                 case "choose":
@@ -221,7 +277,12 @@ internal sealed partial class AnalysisWindow : Window
                 case "save":
                     var save = new SaveFileDialog { Title=UiLanguage.T("另存离线报告（包含曲目信息）"), FileName="Phonograph-音源分析.html", DefaultExt=".html", Filter=UiLanguage.T("离线报告")+"|*.html" };
                     if(save.ShowDialog(this)==true && Path.GetExtension(save.FileName).Equals(".html",StringComparison.OrdinalIgnoreCase))
-                        Program.AtomicWrite(save.FileName,report);
+                    {
+                        string html=m.TryGetProperty("pair",out var p) && p.ValueKind==JsonValueKind.Object
+                            ? ExportReport(p.GetProperty("a").GetInt32(),p.GetProperty("b").GetInt32(),p.GetProperty("offsetMs").GetDouble())
+                            : report;
+                        Program.AtomicWrite(save.FileName,html);
+                    }
                     break;
                 case "align":
                     int a=m.GetProperty("a").GetInt32(), b=m.GetProperty("b").GetInt32();

@@ -27,7 +27,8 @@ test('every locale provides all labels and preserves placeholders',()=>{
 });
 test('literal UI translation keys have entries in the correct catalog',()=>{
   const scripts=fs.readdirSync(app).filter(f=>f.endsWith('.js')).map(f=>path.join(app,f));
-  for(const [files,labels] of [[scripts,player],[[path.join(__dirname,'../Phonograph.SourceCheck/Report.html')],source]]){
+  const analyzer=['Report.html','Alignment.js'].map(name=>path.join(__dirname,'../Phonograph.SourceCheck',name));
+  for(const [files,labels] of [[scripts,player],[analyzer,source]]){
     const missing=new Set();
     for(const file of files){
       for(const [, ,key] of fs.readFileSync(file,'utf8').matchAll(/\btr\((['"])([^'"\r\n]*?)\1/g)){

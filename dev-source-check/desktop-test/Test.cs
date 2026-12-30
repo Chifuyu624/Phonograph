@@ -25,7 +25,7 @@ internal static class Harness
         var app = new Application();
         var window = new AnalysisWindow(Directory.GetFiles(Samples).Where(Program.Supported).ToArray());
         window.Isolate(Output);
-        var timeout = new DispatcherTimer { Interval = TimeSpan.FromSeconds(38) };
+        var timeout = new DispatcherTimer { Interval = TimeSpan.FromSeconds(65) };
         timeout.Tick += (_,_)=>{File.AppendAllText(Path.Combine(Output,"test.log"),"TIMEOUT");app.Shutdown(2);};
         timeout.Start();
         return app.Run(window);
@@ -176,15 +176,75 @@ internal sealed partial class AnalysisWindow
                 }
                 await Check("!!$('matchContent').querySelector('table')");
                 await Shot("aligned");
-                await Check("$('matchClose').click();$('refresh').click();true");
+                await Check("!$('autoApply').hidden && ($('autoApply').click(),true)");
+                await WaitFor("alignment.active && !$('offsetInfo').open");
+                await Check("alignment.first.windows.length===alignment.second.windows.length && !$('pairedHeat').hidden");
+                await Check("$('revert').click(); !alignment.active && $('pairedHeat').hidden");
+                // The original fixture is stereo 96 kHz packed PCM24 with a 44-byte header.
+                string original=Path.Combine(Harness.Samples,"wide16p24.wav");
+                var src=File.ReadAllBytes(original);
+                const int padding=120000*6;
+                var padded=new byte[src.Length+padding];
+                src.AsSpan(0,44).CopyTo(padded);
+                src.AsSpan(44).CopyTo(padded.AsSpan(44+padding));
+                BitConverter.TryWriteBytes(padded.AsSpan(4),padded.Length-8);
+                BitConverter.TryWriteBytes(padded.AsSpan(40),padded.Length-44);
+                string other=Path.Combine(folder,"wide16p24_intro.wav");
+                File.WriteAllBytes(other,padded);
+                await Load([original,other],false);
+            }
+            else if(turn==3)
+            {
+                await Check("select(all[0]); $('manual').click(); $('offsetInfo').open");
+                await WaitFor("$('introHint').textContent.includes('1 ms')");
+                await Check("$('offsetValue').value='12000'; $('offsetValue').dispatchEvent(new Event('input')); $('applyOffset').disabled");
+                await Check("$('offsetValue').value='+1240'; $('plusMs').click(); $('offsetValue').value==='1250'");
+                await Shot("offset");
+                await Check("$('applyOffset').click();true");
+                await WaitFor("alignment.active && !$('offsetInfo').open");
+                await Check("alignment.first.windows.every((s,i)=>Math.abs(alignment.second.windows[i].time-s.time-1.25)<1e-6 && s.db.join()===alignment.second.windows[i].db.join())");
+                await Check("alignment.first.spectrum.join()===alignment.second.spectrum.join() && alignment.first.windows.length===36");
+                await Check("$('edge').click(); $('heat').scrollIntoView(); hi===25000");
+                await Shot("paired");
+                var exported=ExportReport(0,1,1250);
+                if(!exported.Contains("\"offsetMs\":1250") || exported.Contains(folder) || exported.Contains("never-share-me") ||
+                    exported.Contains("private-wall") || ExportReport(0,1,0)!=report ||
+                    !ExportReport(1,0,-1250).Contains("\"offsetMs\":-1250"))throw new Exception("Incorrect exported report");
+                File.WriteAllText(Path.Combine(folder,"aligned-report.html"),exported);
+                await Check("select(all[1]); alignment.active && $('coverage').textContent.includes('-1250')");
+                await Check("$('revert').click(); $('manual').click(); $('offsetValue').value='-1250'; $('applyOffset').click();true");
+                await WaitFor("alignment.active && !$('offsetInfo').open");
+                await Check("alignment.first.spectrum.join()===alignment.second.spectrum.join() && $('coverage').textContent.includes('-1250')");
+                await Check("$('remove').click(); !alignment.active && $('manual').hidden && $('pairedHeat').hidden");
+                await Check("$('refresh').click();true");
             }
             else
             {
                 await Check("tracks.length===2 && !document.querySelector('.sheet').hidden");
+                if (UiLanguage.Code=="zh-CN") await Task.Run(CheckMixedRates);
                 Log("ALL PASS");
                 Application.Current.Shutdown(0);
             }
         }
         catch(Exception ex){Log(ex.ToString());Application.Current.Shutdown(1);}
+    }
+
+    private void CheckMixedRates()
+    {
+        var dsf=Path.Combine(Harness.Samples,"dsd128wide.dsf");
+        var pcm=Path.Combine(Harness.Samples,"wide16p24.flac");
+        var pair=AlignedSpectra.Measure(0,dsf,1,pcm,37.625,CancellationToken.None);
+        if(pair.First.Spectrum.Length!=960 || pair.Second.Spectrum.Length!=480 ||
+            pair.First.Windows.Count!=pair.Second.Windows.Count || pair.First.Windows.Count<3 ||
+            pair.First.Windows.Zip(pair.Second.Windows).Any(p=>Math.Abs(p.Second.Time-p.First.Time-.037625)>.000002))
+            throw new Exception("Wrong time or frequency grid");
+        if(AlignedSpectra.Intro(dsf,CancellationToken.None).Max()!=255)throw new Exception("DSD preview");
+        try
+        {
+            AlignedSpectra.Measure(0,pcm,1,pcm,9999,CancellationToken.None);
+            throw new Exception("Accepted insufficient overlap");
+        }
+        catch(ArgumentOutOfRangeException) { }
+        Log("PASS mixed DSD and FLAC alignment, fractional delay, limited overlap and preview");
     }
 }

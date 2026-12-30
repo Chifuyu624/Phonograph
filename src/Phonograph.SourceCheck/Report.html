@@ -126,10 +126,29 @@ h3 {font-size:16px;line-height:1.35}
 .key {display:block;width:17px;height:3px;background:var(--curve);border-radius:2px}
 .key.b {background:var(--second);margin-left:6px}
 #pair {padding-top:5px}
+.legend button {font-size:12px;min-height:28px;padding:4px 8px}
+#alignmentStatus {background:var(--active);color:var(--accent);border-radius:8px;margin-top:8px;padding:4px 6px 4px 11px;font-size:12px}
+#alignmentStatus button {padding:4px 7px;min-height:25px;font-size:12px}
+#offsetInfo {width:min(94vw,620px);max-height:92vh}
+#offsetInfo .bar {gap:8px}
+#introNames {display:grid;grid-template-columns:auto 1fr;gap:4px 9px;align-items:center;margin:14px 0 10px;font-size:13px}
+#introNames b,.heatLabel b {color:var(--curve)}
+#introNames b:nth-child(3),#laneB b {color:var(--second)}
+#intro {height:151px;touch-action:none;cursor:grab;background:var(--rail);border:1px solid var(--line);border-radius:9px}
+#intro:active {cursor:grabbing}
+#offsetInfo .fine {display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:14px 0 6px;font-size:13px}
+.fine label {margin-right:auto;font-weight:600}
+.fine button,.fine input {padding:5px 9px}
+#offsetValue {width:105px;text-align:right;font-variant-numeric:tabular-nums}
+#offsetActions {margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+#offsetActions small {flex:1;min-width:110px}
+#offsetActions .invalid {color:var(--error)}
+#autoApply {margin-top:14px}
+.heatLabel {display:flex;gap:8px;font-size:12px;margin-top:7px;align-items:center}
 .chart {position:relative;user-select:none}
 canvas {display:block;width:100%;touch-action:pan-y;cursor:crosshair;border-radius:4px}
 #spectrum {height:clamp(218px,29vh,345px)}
-#heat {height:clamp(155px,20vh,270px)}
+#heat,#heatB {height:clamp(155px,20vh,270px)}
 .tip {position:absolute;pointer-events:none;z-index:1;border-radius:8px;padding:7px 10px;box-shadow:0 2px 12px #0002;border:1px solid var(--line);background:var(--bg);font-size:12px;white-space:pre-line}
 .guide {gap:6px;margin-top:2px;color:var(--dim);font-size:12px}
 #guide {display:flex;align-items:center;gap:6px}
@@ -229,9 +248,13 @@ dialog p {color:var(--dim);font-size:13px;line-height:1.8}
           <span class="key"></span>当前曲目<span class="key b" hidden></span>
           <select id="compare" aria-label="选择要叠加对比的另一首曲目"></select>
           <button id="align" hidden>波形对齐</button>
+          <button id="manual" hidden>手动对齐</button>
           <button id="remove" hidden title="取消对比" aria-label="取消对比"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
         <p class="muted wrap" id="pair" hidden></p>
+        <div class="bar" id="alignmentStatus" hidden>
+          <strong id="coverage" aria-live="polite"></strong><button id="revert">还原</button>
+        </div>
         <figure class="chart">
           <canvas id="spectrum" tabindex="0" aria-label="平均频谱，横轴为频率。左右键查看各频带，拖动选择范围放大，双击查看全频段"></canvas>
           <div class="tip" hidden></div>
@@ -244,8 +267,14 @@ dialog p {color:var(--dim);font-size:13px;line-height:1.8}
           <h3>分段频谱</h3>
           <div class="inline muted"><span id="low"></span><span id="ramp"></span><span id="high"></span></div>
         </div>
+        <div class="heatLabel" id="laneA" hidden><b>A</b><span class="truncate"></span></div>
         <figure class="chart">
           <canvas id="heat" tabindex="0" aria-label="当前曲目的分段频谱。每列对应一个抽样时刻，上下键切换频率，左右键切换片段"></canvas>
+          <div class="tip" hidden></div>
+        </figure>
+        <div class="heatLabel" id="laneB" hidden><b>B</b><span class="truncate"></span></div>
+        <figure class="chart" id="pairedHeat" hidden>
+          <canvas id="heatB" tabindex="0" aria-label="对比曲目的分段频谱"></canvas>
           <div class="tip" hidden></div>
         </figure>
         <p id="sampling" class="caption"></p>
@@ -261,7 +290,7 @@ dialog p {color:var(--dim);font-size:13px;line-height:1.8}
   <h3>曲线与热图</h3>
   <p>平均频谱的横轴是频率，纵轴是每频带的电平。分段频谱每列代表一个取样时刻，纵轴与上图使用相同频率范围。越亮代表该频带的能量越强。可用指针或方向键查看读数。</p>
   <h3>对比不同版本</h3>
-  <p>曲线只叠加各自的平均频谱，未对齐音乐段落和响度。可对照频谱形状与边界位置，不宜用曲线高低判断哪个版本音质更好。DSD 的超声段可能含有大量噪声整形能量。</p>
+  <p>默认叠加各自的平均频谱。桌面版可在「手动对齐」中拖动 B 的波形或输入偏移，也可采用波形匹配的结果。应用后只在重叠时间内成对取样，原始检测结论不变。两版未匹配响度。</p>
   <h3>数据留在本机</h3>
   <p>CSV 只导出当前筛选的曲目和检测结果。报告与表格包含曲名、专辑、文件名等个人曲库信息，分享前请检查。</p>
   <p class="caption" id="version"></p>
@@ -269,6 +298,24 @@ dialog p {color:var(--dim);font-size:13px;line-height:1.8}
 <dialog id="matchInfo" aria-labelledby="matchHead">
   <div class="bar"><h2 id="matchHead">波形对齐</h2><button class="action" id="matchClose">关闭</button></div>
   <div id="matchTitle"></div><div id="matchContent" class="wrap"></div>
+  <button class="primary" id="autoApply" hidden>使用此偏移</button>
+</dialog>
+<dialog id="offsetInfo" aria-labelledby="offsetTitle">
+  <div class="bar"><h2 id="offsetTitle">手动对齐</h2><button id="offsetClose">取消</button></div>
+  <div id="introNames"><b>A</b><span class="truncate" id="introA"></span><b>B</b><span class="truncate" id="introB"></span></div>
+  <canvas id="intro" aria-label="拖动 B 的开头波形以对齐 A"></canvas>
+  <p id="introHint" class="caption"></p>
+  <div class="fine">
+    <label for="offsetValue">B 相对 A 的偏移</label>
+    <button id="minusMs">−10</button>
+    <input id="offsetValue" type="text" inputmode="decimal" autocomplete="off" maxlength="16" aria-describedby="signHint">
+    <span>ms</span><button id="plusMs">+10</button><button id="zeroMs">归零</button>
+  </div>
+  <p id="signHint">B 开头多 1 秒留白，填 +1000。少 1 秒，填 −1000。</p>
+  <div class="bar" id="offsetActions">
+    <small id="overlap" role="status"></small>
+    <button class="primary" id="applyOffset">应用对齐</button>
+  </div>
 </dialog>
 <noscript>请在允许本地脚本的浏览器中查看交互报告。</noscript>
 <script>/*__LOCALE__*/</script>
@@ -321,6 +368,7 @@ control('align',()=>{
     return;
   }
   if(!host)return;
+  $('autoApply').hidden=true;
   $('matchContent').replaceChildren(make('p',(tr("甲 ·")+" ")+title(selected.t)),make('p',(tr("乙 ·")+" ")+title(alternate.t)));
   $('matchTitle').textContent=tr("正在匹配相同的片段…");
   $('matchInfo').showModal();
@@ -330,15 +378,17 @@ control('align',()=>{
 if(host){
   $('hostActions').hidden=false;
   for(const [id,action] of Object.entries({choose:'choose',libraryLoad:'library',save:'save',refresh:'refresh'}))
-    control(id,()=>host.postMessage({action}));
+    control(id,()=>host.postMessage({action,pair:action==='save'?alignment.exportPair:null}));
   $('save').disabled=$('refresh').disabled=!tracks.length;
   host.addEventListener('message',e=>{
     if(e.data?.appearance){applyAppearance(e.data.appearance);return}
+    if(e.data?.id!=null){alignment.receive(e.data);return}
     for(const b of document.querySelectorAll('#hostActions button,#align'))b.disabled=false;
     showMatch(e.data);
   });
 }
 function showMatch(info){
+    alignment.match(info);
     const view=$('matchContent');
     $('matchTitle').textContent=info.结论;
     view.replaceChildren(make('p',(tr("甲 ·")+" ")+info.文件甲),make('p',(tr("乙 ·")+" ")+info.文件乙));
@@ -361,6 +411,7 @@ const all = tracks.map((t,i)=>({
   rank:['review','uncertain','error','clear','skip'].indexOf(t.status)*2+(dsd(t)?0:1)
 }));
 let filtered=[],page=0,filter='all',selected=null,alternate=null;
+/*__ALIGNMENT__*/
 const generated = new Date(report.created);
 $('date').textContent = isNaN(+generated)?report.created||'':generated.toLocaleString(document.documentElement.lang,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
 $('source').textContent = ['Phonograph',report.version,$('date').textContent].filter(Boolean).join('   ·   ');
@@ -378,7 +429,7 @@ function applyAppearance({colors,dark,temporary,wall,strength}){
   button.title=temporary?tr("恢复跟随播放器"):tr("临时切换深浅色");
   button.setAttribute('aria-label',button.title);
   button.setAttribute('aria-pressed',String(temporary));
-  draw();
+  draw();alignment.paintIntro();
 }
 control('theme',()=>{
   if(host){host.postMessage({action:'theme'});return}
@@ -396,7 +447,7 @@ control('open',()=>browse(!one('main').classList.contains('browsing')));
 control('close',()=>browse(false));
 small.addEventListener('change',()=>browse(false));
 document.addEventListener('keydown',e=>{
-  if($('info').open||$('matchInfo').open)return;
+  if(document.querySelector('dialog[open]'))return;
   if(e.key==='Escape')browse(false);
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){
     e.preventDefault();browse(true);$('search').focus();$('search').select();
@@ -528,15 +579,17 @@ function select(x){
     alternate=p?all[p.a===x.i?p.b:p.a]:null;
   }
   if(host&&tracks.length===2&&candidates.length===2)alternate=all[1-x.i];
+  const mate=alignment.mate(x.i);
+  if(mate!=null)alternate=all[mate];
   $('compare').value=alternate?alternate.i:'';
   pair();
   const count=t.windows?.length||0;
-  $('sampling').textContent=count?(tr("仅显示当前曲目的")+" ")+count+(" "+tr("个取样片段，按时间顺序等宽排列。列间未连续检测。")):tr("没有分段频谱数据");
   one('.heatHead').hidden=$('heat').parentNode.hidden=!count;
   historyRanges=[];
   range(0,Math.min(45000,topHz(t)));
 }
 function pair(){
+  alignment.sync();
   const saved=alternate&&savedPairs.has(selected.i)&&savedPairs.get(selected.i)===savedPairs.get(alternate.i);
   $('align').hidden=!alternate||(!host&&!saved);
   $('align').textContent=saved?tr("查看对齐结果"):tr("波形对齐");
@@ -608,15 +661,14 @@ function paint(){
   frame=0;
   for(const el of document.querySelectorAll('.tip'))el.hidden=true;
   if(!selected||!valid(selected.t)||!$('spectrum').clientWidth)return;
-  const t=selected.t;
+  const first=alignment.first, second=alignment.second;
   const style=getComputedStyle(document.documentElement);
   const color=k=>style.getPropertyValue('--'+k).trim();
   const dim=color('dim'),line=color('line'),accent=color('accent');
   // Known reference frequencies and the estimated edge use distinct styles.
   const refs=$('refs').checked?[16000,20000,22050,24000,44100,48000].filter(h=>h>=lo&&h<=hi):[];
-  const edge=t.cutoff>0&&t.cutoff>=lo&&t.cutoff<=hi?t.cutoff:0;
+  const edge=first.cutoff>0&&first.cutoff>=lo&&first.cutoff<=hi?first.cutoff:0;
   const levelMin=-180,levelMax=0;
-  const windows=t.windows||[];
   const dbLabel=v=>Number.isFinite(v)?v+' dBFS':tr("无数据");
   function refLabels(candidates,space,drawLabel){
     const used=[];
@@ -624,8 +676,10 @@ function paint(){
       if(used.every(x=>Math.abs(x-p)>=space)){used.push(p);drawLabel(h,p,c)}
     }
   }
-  for(const name of ['spectrum','heat']){
-    const heat=name==='heat';
+  for(const name of ['spectrum','heat','heatB']){
+    if(name==='heatB'&&!alignment.active)continue;
+    const heat=name!=='spectrum',t=name==='heatB'?second:first;
+    const windows=t.windows||[];
     if(heat&&!windows.length)continue;
     const canvas=$(name);
     const W=canvas.clientWidth,H=canvas.clientHeight,dpr=Math.min(3,devicePixelRatio||1);
@@ -651,14 +705,15 @@ function paint(){
       ctx.beginPath();ctx.setLineDash(dash);ctx.moveTo(ax,ay);ctx.lineTo(bx,by);
       ctx.strokeStyle=c;ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
     }
-    const p=pointer?.name===name?pointer:null;
+    const p=pointer?.name===name || (heat&&alignment.active&&pointer?.name.startsWith('heat'))?pointer:null;
     let tipText='',tipX=0,tipY=0;
     if(heat){
       const floor=-150,ceiling=-30;
       $('low').textContent='≤ '+floor;
       $('high').textContent='≥ '+ceiling+' dBFS';
       text('kHz',x0-9,y0-14,'right');
-      ctx.fillStyle=colors[0];ctx.fillRect(x0,y0,w,h);
+      const top=heatY(clamp(topHz(t),lo,hi));
+      ctx.fillStyle=colors[0];ctx.fillRect(x0,top,w,y1-top);
       const left=Math.max(0,Math.floor(lo/t.binHz)),right=Math.min(Math.ceil(hi/t.binHz),t.spectrum.length-1);
       const col=w/windows.length;
       // Preserve narrow peaks by displaying the strongest bin per pixel row.
@@ -676,8 +731,12 @@ function paint(){
           ctx.fillRect(sx,y,col+.1,Math.max(1,stop-y));
         }
         if(i)path(sx,y0,sx,y1,'#ffffff24');
-        const step=Math.max(1,Math.ceil(50/col));
-        if(i%step===0)text(stamp(windows[i].time),segment(i),y1+14);
+        const step=Math.max(1,Math.ceil(56/col));
+        if(i%step===0){
+          const tc=windows[i].time;
+          const close=windows.length>step && windows[step].time-windows[0].time<1;
+          text(close?tc.toFixed(2)+'s':stamp(tc),segment(i),y1+14);
+        }
       }
       const marks=[[hi,y0,dim],[lo,y1,dim]];
       if(edge)marks.unshift([edge,heatY(edge),accent]);
@@ -696,6 +755,10 @@ function paint(){
         tipX=segment(i);tipY=heatY(j*t.binHz);
         path(x0,tipY,x1,tipY,'#ffffffbb');path(tipX,y0,tipX,y1,'#ffffffbb');
         tipText=(tr("第")+" ")+(i+1)+(" "+tr("段 ·")+" ")+stamp(windows[i].time)+'\n'+khz(j*t.binHz)+' kHz · '+dbLabel(windows[i].db?.[j]);
+        if(alignment.active){
+          const point=s=>s.windows[i].time.toFixed(3)+' s · '+dbLabel(s.windows[i].db?.[j]);
+          tipText=pointer.name===name?khz(j*t.binHz)+' kHz\nA   '+point(first)+'\nB   '+point(second):'';
+        }
       }
     }else{
       text(tr("dBFS / 频带"),0,10,'left');
@@ -727,7 +790,7 @@ function paint(){
         ctx.restore();
       }
       curve(t,color('curve'),true);
-      if(alternate)curve(alternate.t,color('second'),false);
+      if(second)curve(second,color('second'),false);
       const labels=[];
       if(edge)labels.push([edge,atX(edge),accent]);
       for(const f of refs){
@@ -750,7 +813,7 @@ function paint(){
           return khz(j*s.binHz)+' kHz  ·  '+dbLabel(v);
         }
         tipText=(tr("当前")+"　")+reading(t,color('curve'));
-        if(alternate)tipText+=("\n"+tr("对比")+"　")+reading(alternate.t,color('second'));
+        if(second)tipText+=("\n"+tr("对比")+"　")+reading(second,color('second'));
       }
     }
     if(tipText){
@@ -762,7 +825,7 @@ function paint(){
     }
   }
 }
-for(const name of ['spectrum','heat']){
+for(const name of ['spectrum','heat','heatB']){
   const el=$(name);
   function hover(e){
     const a=axes[name];if(!a)return;
@@ -798,7 +861,7 @@ for(const name of ['spectrum','heat']){
     const a=axes[name];if(!a||!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
     e.preventDefault();
     if(!pointer||pointer.name!==name)pointer={name,x:a.x0,y:a.y0+a.h/2};
-    const t=selected.t,heat=name==='heat',step=t.binHz/(hi-lo);
+    const t=name==='heatB'?alignment.second:alignment.first,heat=name!=='spectrum',step=t.binHz/(hi-lo);
     const stride=e.shiftKey?10:1;
     const dx=heat?a.w/t.windows.length:a.w*step*stride;
     if(heat)pointer.x=a.x0+(Math.floor((pointer.x-a.x0)/dx)+.5)*dx;
@@ -814,6 +877,10 @@ for(const name of ['spectrum','heat']){
 new ResizeObserver(draw).observe($('spectrum'));
 new ResizeObserver(draw).observe($('heat'));
 apply();
+if(report.alignment){
+  const index=filtered.findIndex(x=>x.i===report.alignment.a);
+  if(index>=0){showPage(Math.floor(index/pageSize));select(filtered[index])}
+}
 </script>
 </body>
 </html>

@@ -43,6 +43,8 @@ Open **Assets** under the version you want on the [releases page](https://github
 
 Ctrl-click two files, right-click and choose **Source analysis**. Overlay their spectra, zoom into a frequency range, and align the waveforms where possible. To review an entire collection, go to **Settings → Library → Source analysis**.
 
+For different amounts of leading silence, choose **Align manually** and drag B or enter an offset. Enter `+1250` if B starts 1.25 seconds later than A. **Align waveforms** also offers to apply a stable match. The curves and both heatmaps use paired samples from the overlap. **Reset** restores the original averages. A constant offset cannot correct edits or speed differences. Saved HTML reports retain the aligned spectra for offline viewing.
+
 ![Spectrum of a synthetic DSD128 test signal showing a sharp drop near 21.5 kHz](docs/source-analysis-en.png)
 
 *The example uses a synthetic test signal.* Recordings and mastering filters can also produce sharp cutoffs. A cutoff alone cannot establish upsampling, and ultrasonic noise cannot establish native DSD. Analysis runs locally. Review file names and song details before sharing an exported report.

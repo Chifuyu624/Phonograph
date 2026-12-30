@@ -10,7 +10,9 @@ namespace Phonograph.SourceCheck;
 
 internal static class Program
 {
-    internal const string Version = "1.0.0";
+    internal const string Version = "1.1.0";
+    // Pair alignment and report layout do not change the per-file measurements.
+    private const string MeasurementVersion = "1.0.0";
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     internal sealed record Entry(string Path, string? Title = null, string? Artist = null, string? Album = null);
     private sealed record Index(Entry[] Tracks);
@@ -147,10 +149,11 @@ internal static class Program
 
     internal static string ReportTemplate() =>
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Report.html"))
-            .Replace("/*__LOCALE__*/",UiLanguage.Script(UiLanguage.Code)+UiLanguage.Read("locale.js"));
+            .Replace("/*__LOCALE__*/",UiLanguage.Script(UiLanguage.Code)+UiLanguage.Read("locale.js"))
+            .Replace("/*__ALIGNMENT__*/",UiLanguage.Read("Alignment.js"));
 
-    internal static string Serialize(List<Track> results,List<object>? pairs=null) =>
-        JsonSerializer.Serialize(new{version=Version,created=DateTimeOffset.Now.ToString("o"),tracks=results,pairs},Json);
+    internal static string Serialize(List<Track> results,List<object>? pairs=null, AlignedSpectra? alignment=null) =>
+        JsonSerializer.Serialize(new{version=Version,created=DateTimeOffset.Now.ToString("o"),tracks=results,pairs,alignment},Json);
 
     internal static Track Inspect(Entry entry,int windows,string cache,bool refresh,ref int reused,CancellationToken token)
     {
@@ -189,7 +192,7 @@ internal static class Program
         var f = new FileInfo(path);
         if (!f.Exists) throw new FileNotFoundException();
         long size=f.Length, ticks=f.LastWriteTimeUtc.Ticks;
-        string key=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{Version}-{windows}|{path}|{size}|{ticks}")));
+        string key=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{MeasurementVersion}-{windows}|{path}|{size}|{ticks}")));
         string slot=Path.Combine(cache,key+".json");
         if (!refresh && File.Exists(slot))
         {
