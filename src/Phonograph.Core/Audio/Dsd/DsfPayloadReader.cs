@@ -7,7 +7,7 @@ using NAudio.Wave;
 namespace Phonograph.Audio.Dsd;
 
 // Private staging format: two chronological MSB-first bytes per channel.
-// Only DopOutput may consume this data. It is never routed to a PCM device.
+// Only DopOutput and NativeDsdFeed may consume this data. Never route it to PCM.
 internal sealed class DsfPayloadReader : WaveStream
 {
     private readonly Stream _file;
@@ -24,7 +24,7 @@ internal sealed class DsfPayloadReader : WaveStream
         set => _frame = Math.Clamp(value, 0, Length) / 4;
     }
 
-    internal DsfPayloadReader(string path, int rate, TimeSpan start)
+    internal DsfPayloadReader(string path, int rate, TimeSpan start, bool native = false)
     {
         _file = File.OpenRead(path);
         try
@@ -33,8 +33,8 @@ internal sealed class DsfPayloadReader : WaveStream
             _header = _blocks.Header;
             if (_header.Channels != 2 || _header.ChannelType != 2 ||
                 _header.SampleRate != rate * 16 ||
-                rate is not (176400 or 352800 or 705600))
-                throw new NotSupportedException("DoP 需要双声道 DSD64、128 或 256");
+                (rate is not (176400 or 352800 or 705600) && !(native && rate == 1411200)))
+                throw new NotSupportedException(native ? "Native DSD 需要双声道 DSD64 至 DSD512" : "DoP 需要双声道 DSD64、128 或 256");
             WaveFormat = new WaveFormat(rate, 16, 2);
             Length = ((_header.SampleCount + 15) / 16) * 4;
             Position = (long)Math.Round(start.TotalSeconds * rate) * 4;

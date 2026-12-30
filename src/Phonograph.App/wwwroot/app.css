@@ -191,6 +191,8 @@ dialog input[type=checkbox] {accent-color:var(--accent)}
   padding:10px 13px;border-radius:10px;box-shadow:0 5px 22px #08080e26}
 .dop-row {display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;font-size:13px;border-top:1px solid var(--border);margin-top:14px;padding-top:14px}
 .dop-row select {width:65%;font-weight:400}
+.dop-row.limit-row {border:0;margin-top:8px;padding:0}
+.dop-row.limit-row label {color:var(--text-dim);font-weight:500}
 #dopConsent {display:flex;gap:7px;align-items:flex-start;font-size:13px;line-height:1.6;margin-top:12px}
 #dopConsent input {flex:none;margin:4px 0}
 #outDetail {line-height:1.65;font-size:13px;background:var(--bg-elev);padding:14px 16px;border-radius:11px;overflow-wrap:anywhere}

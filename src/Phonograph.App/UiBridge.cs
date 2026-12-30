@@ -298,7 +298,8 @@ namespace Phonograph.App
                 case "setDevice": HandleSetDevice(msg); break;
                 case "configureOutput":
                     _svc.Engine.ConfigureOutput(msg["mode"].GetValue<string>(), msg["id"]?.GetValue<string>(),
-                        msg["bitPerfect"].GetValue<bool>(), msg["dopLimit"]?.GetValue<int>() ?? 0);
+                        msg["bitPerfect"].GetValue<bool>(), msg["dopLimit"]?.GetValue<int>() ?? 0,
+                        msg["nativeLimit"]?.GetValue<int>() ?? 0);
                     SaveVolumeAndFlags();
                     PostAsioList();
                     PushState();
@@ -377,19 +378,6 @@ namespace Phonograph.App
                 _systemMedia = cfg.SystemMedia;
                 UpdateSystemMedia();
                 if (UseSession && cfg.RememberPlayback) RestorePlayback();
-                // A WebView language reload must not reconfigure the active device.
-                _svc.Engine.ExclusivePreferred = cfg.ExclusivePreferred;
-                _svc.Engine.BitPerfectMode = cfg.BitPerfectMode;
-                _svc.Engine.Volume = cfg.Volume;
-                if (!string.IsNullOrEmpty(cfg.DeviceId)) _svc.Engine.DeviceId = cfg.DeviceId;
-                // Remember the ASIO choice even when launching in WASAPI mode.
-                // A later volume change saves both devices.
-                if (!string.IsNullOrEmpty(cfg.AsioDriver))
-                {
-                    _svc.Engine.AsioDriver = cfg.AsioDriver;
-                    if (cfg.Backend == "Asio") _svc.Engine.Backend = OutputBackend.Asio;
-                }
-                _svc.Engine.RestoreDopPreference(cfg.DopDevice, cfg.DopLimit);
             }
 
             Post("init", new JsonObject
@@ -961,6 +949,8 @@ namespace Phonograph.App
             cfg.AsioDriver = _svc.Engine.AsioDriver;
             cfg.DopLimit = _svc.Engine.DopLimit;
             cfg.DopDevice = _svc.Engine.DopDevice;
+            cfg.NativeLimit = _svc.Engine.NativeLimit;
+            cfg.NativeDevice = _svc.Engine.NativeDevice;
             _svc.SaveConfig(cfg);
         }
 
@@ -1112,6 +1102,8 @@ namespace Phonograph.App
                 ["bitPerfectMode"] = engine.BitPerfectMode,
                 ["dopLimit"] = engine.DopLimit,
                 ["dopDevice"] = engine.DopDevice,
+                ["nativeLimit"] = engine.NativeLimit,
+                ["nativeDevice"] = engine.NativeDevice,
                 // ASIO 缓冲诊断：欠载次数、补静音字节、积压字节数。
                 // 直接显示在界面上，这样"爆音是不是供给不足"一眼可见，不用猜。
                 //
@@ -1165,6 +1157,8 @@ namespace Phonograph.App
                 ["driverInUse"] = bp.AsioDriver,
                 ["isBitPerfect"] = bp.IsBitPerfect,
                 ["isDop"] = bp.IsDop,
+                ["isNativeDsd"] = bp.IsNativeDsd,
+                ["nativeReason"] = bp.NativeReason,
                 ["dopReason"] = bp.DopReason,
                 ["exclusiveMode"] = bp.ExclusiveMode,
                 ["rateMatches"] = bp.RateMatches,

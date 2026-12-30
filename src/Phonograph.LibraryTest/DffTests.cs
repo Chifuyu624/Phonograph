@@ -24,7 +24,7 @@ internal static class DffTests
         return bytes;
     }
 
-    private static byte[] Fixture(int rate, string compression = "DSD ", string sound = "DSD ",
+    internal static byte[] Fixture(int rate, string compression = "DSD ", string sound = "DSD ",
         string layout = "SLFTSRGT", bool partial = false)
     {
         var samples = new byte[8194];

@@ -17,11 +17,12 @@ namespace Phonograph.NativeProbe
         int Sizes(out int min, out int max, out int preferred, out int step);
     }
 
-    // Minimal IASIO host. Keep the raw return codes, including the distinction
-    // between ASE_OK (normal methods) and ASE_SUCCESS (ASIOFuture). No buffer
-    // creation, callbacks, start or sample-rate setter is exposed by this probe.
+    // The standalone probe builds only this half of the driver, without playback.
+    // Preserve ASE_OK (ordinary methods) versus ASE_SUCCESS (ASIOFuture).
     internal sealed partial class Device : IDevice, IDisposable
     {
+        internal const int Get = 0x23111983, Set = 0x23111961, Can = 0x23112004;
+        internal const int Success = 0x3f4847a0;
         [DllImport("ole32.dll", ExactSpelling = true)]
         private static extern int CoCreateInstance(ref Guid cls, IntPtr outer, uint context,
             ref Guid iid, out IntPtr instance);

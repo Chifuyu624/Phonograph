@@ -8,7 +8,7 @@ $null = New-Item -ItemType Directory -Force -Path $Output
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $common = @('/nologo','/codepage:65001','/optimize+','/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
 $files = @(
-    "$PSScriptRoot\Probe.cs","$PSScriptRoot\Driver.cs")
+    "$PSScriptRoot\Probe.cs","$root\src\Shared\AsioDriver.cs")
 foreach ($arch in 'x86','x64') {
     $exe = Join-Path $Output "Phonograph.NativeProbe-$arch.exe"
     & $compiler @common "/platform:$arch" /target:winexe "/win32icon:$root\src\Phonograph.App\Phonograph.ico" "/win32manifest:$root\src\Phonograph.App\app.manifest" "/out:$exe" @files "$PSScriptRoot\Program.cs" "$PSScriptRoot\ProbeWindow.cs"

@@ -73,10 +73,12 @@ namespace Phonograph.Audio
 
         /// <summary>仅在 DoP 输出校验通过时置位，不能据此判断 DAC 是否锁定。</summary>
         public bool IsDop { get; set; }
+        public bool IsNativeDsd { get; set; }
+        public string NativeReason { get; set; }
         public string DopReason { get; set; }
 
         public bool IsBitPerfect =>
-            (!SourceIsDsd || IsDop)
+            (!SourceIsDsd || IsDop || IsNativeDsd)
             && RateMatches && DepthSufficient && ChannelsMatch && NoSoftwareProcessing && ExclusiveMode;
 
         /// <summary>给人看的解释。做不到位完美时必须说清楚为什么、怎么改。</summary>

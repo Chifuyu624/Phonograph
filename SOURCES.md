@@ -1,8 +1,8 @@
-# Phonograph v0.1.0-rc.4-local · 源码与构建 / Source and build inputs
+# Phonograph v0.1.0-rc.5-local · 源码与构建 / Source and build inputs
 
 [发布和下载 / Releases](https://github.com/Chifuyu624/Phonograph/releases) · [项目源码 / Repository](https://github.com/Chifuyu624/Phonograph)
 
-两个 Windows 包共用同一份项目源码。请在同一版本的附件中取 `Phonograph-0.1.0-rc.4-local-source.zip`，其中包含启动器、界面、音频引擎、工作进程和构建、验证脚本。对应的 SHA-256 在同页的 `SHA256SUMS.txt`。以下上游链接提供相应版本的第三方源码。若链接失效，请通过[项目问题页](https://github.com/Chifuyu624/Phonograph/issues)联系维护者。
+两个 Windows 包共用同一份项目源码。请在同一版本的附件中取 `Phonograph-0.1.0-rc.5-local-source.zip`，其中包含启动器、界面、音频引擎、工作进程和构建、验证脚本。对应的 SHA-256 在同页的 `SHA256SUMS.txt`。以下上游链接提供相应版本的第三方源码。若链接失效，请通过[项目问题页](https://github.com/Chifuyu624/Phonograph/issues)联系维护者。
 
 Both Windows packages use the same project source. Use the **source.zip** attached alongside the Windows archives for this release, including the launcher, player, workers, build scripts and tests. Check SHA256SUMS.txt. The links below identify third-party sources. Please report any missing sources via the project issue tracker.
 

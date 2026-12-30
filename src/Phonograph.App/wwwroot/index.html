@@ -614,12 +614,26 @@
   </div>
   <div id="perfectInfo" role="tooltip" hidden>100% 音量绕过软件增益。位完美只表示播放器到驱动的路径。</div>
   <div class="dop-row">
-    <div><label for="dopLimit">DSD 播放</label><button class="help-dot" aria-label="DSD 播放说明" aria-describedby="dopHelp">?</button></div>
+    <div><label for="dsdMode">DSD 播放</label><button class="help-dot" aria-label="DSD 播放说明" aria-describedby="dopHelp">?</button></div>
+    <select id="dsdMode">
+      <option value="pcm">转为 PCM（默认）</option>
+      <option value="dop">DoP 直通</option>
+      <option value="native">Native DSD</option>
+      <option value="auto">自动 · Native → DoP</option>
+    </select>
+  </div>
+  <div class="dop-row limit-row" id="nativeLimitRow" hidden>
+    <label for="nativeLimit">Native 上限</label>
+    <select id="nativeLimit">
+      <option value="64">DSD64</option><option value="128">DSD128</option>
+      <option value="256">DSD256</option><option value="512">DSD512</option>
+    </select>
+  </div>
+  <div class="dop-row limit-row" id="dopLimitRow" hidden>
+    <label for="dopLimit">DoP 上限</label>
     <select id="dopLimit">
-      <option value="0">转为 PCM（默认）</option>
-      <option value="64">DoP 直通 · 最高 DSD64</option>
-      <option value="128">DoP 直通 · 最高 DSD128</option>
-      <option value="256">DoP 直通 · 最高 DSD256</option>
+      <option value="64">DSD64</option><option value="128">DSD128</option>
+      <option value="256">DSD256</option>
     </select>
   </div>
   <div id="dopHelp" role="tooltip" hidden></div>

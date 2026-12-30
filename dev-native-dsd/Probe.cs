@@ -8,8 +8,8 @@ namespace Phonograph.NativeProbe
 {
     internal sealed class Probe
     {
-        internal const int Get = 0x23111983, Set = 0x23111961, Can = 0x23112004;
-        internal const int Success = 0x3f4847a0;
+        internal const int Get = Device.Get, Set = Device.Set, Can = Device.Can;
+        internal const int Success = Device.Success;
         private readonly IDevice _device;
         private readonly Action<string> _write;
 

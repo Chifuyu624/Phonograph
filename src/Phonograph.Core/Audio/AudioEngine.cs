@@ -146,7 +146,7 @@ namespace Phonograph.Audio
         /// <summary>优先使用 WASAPI 独占。关闭后一律走共享。</summary>
         // Commit the output dialog as one change. A chain of property setters would
         // launch multiple asynchronous reloads of the same track.
-        public void ConfigureOutput(string mode, string id, bool bitPerfect, int dopLimit = 0)
+        public void ConfigureOutput(string mode, string id, bool bitPerfect, int dopLimit = 0, int nativeLimit = 0)
         {
             lock (_gate)
             {
@@ -159,6 +159,7 @@ namespace Phonograph.Audio
                 }
                 _bitPerfectMode = bitPerfect;
                 SetDopPreference(dopLimit);
+                SetNativePreference(nativeLimit);
                 Reload();
             }
         }
@@ -197,8 +198,7 @@ namespace Phonograph.Audio
         /// <summary>
         /// 输出后端。切到 ASIO 时必须同时给出 <see cref="AsioDriver"/>。
         ///
-        /// 提醒：ASIO 只有在 **32 位进程**里才能打开本机的 ASIO 驱动
-        /// （x64 进程一律报 "No device is connected"），所以播放器需要以 x86 编译。
+        /// Windows 播放器以 x86 编译，选择与进程位数匹配的 ASIO 驱动。
         /// </summary>
         public OutputBackend Backend
         {
@@ -270,7 +270,7 @@ namespace Phonograph.Audio
             get
             {
                 var p = _asioProvider;
-                return p == null ? (int?)null : p.LockedRate;
+                return _native?.Rate ?? p?.LockedRate;
             }
         }
 
@@ -369,10 +369,17 @@ namespace Phonograph.Audio
             ThreadPool.QueueUserWorkItem(_ =>
             {
                 WaveStream reader = null;
+                BufferedTrack primed = null;
                 try
                 {
                     reader = AudioDecoderFactory.OpenAt(path, position ?? TimeSpan.Zero, out var spec,
                         () => version != LoadGeneration);
+                    if (spec.Kind == SampleKind.Dsd && version == LoadGeneration &&
+                        NativeBlockReason(spec, NativeLimit, Volume, BitPerfectMode) == null)
+                    {
+                        try { primed = PrimeNative(path, spec, position ?? TimeSpan.Zero); }
+                        catch (Exception ex) { AudioEngineLog("Native DSD · " + ex.Message); }
+                    }
                     // Prepare the decoder on a worker. Only device changes require the ASIO STA.
                     void Start()
                     {
@@ -381,7 +388,7 @@ namespace Phonograph.Audio
                             if (version != LoadGeneration || _disposed) return;
                             bool paused = !resume && position.HasValue && _state == PlayerState.Paused;
                             var start = position ?? TimeSpan.Zero;
-                            bool replace = _dop == null && (spec.Kind != SampleKind.Dsd || DopLimit == 0) &&
+                            bool replace = _native == null && _dop == null && (spec.Kind != SampleKind.Dsd || !DirectDsd) &&
                                 (seek || position == null) && _stream != null &&
                                 _backendInUse == _backend && _outputRate == spec.SampleRate &&
                                 _stream.Current.Spec.Kind == spec.Kind && _stream.Current.Spec.BitDepth == spec.BitDepth &&
@@ -396,12 +403,12 @@ namespace Phonograph.Audio
                                 BindQueue(_stream, version);
                                 if (!paused && _state == PlayerState.Paused) _output.Play();
                             }
-                            else
+                            else if (!ReplaceNative(ref primed, paused, version))
                             {
                                 DisposeOutput();
                                 var first = reader;
                                 reader = null;
-                                OpenOutput(path, first, spec, start, paused, version);
+                                OpenOutput(path, first, spec, start, paused, version, ref primed);
                             }
                             _state = paused ? PlayerState.Paused : PlayerState.Playing;
                             _pendingSeek = null;
@@ -409,7 +416,7 @@ namespace Phonograph.Audio
                         }
                     }
 
-                    if (Backend == OutputBackend.Asio && _sync != null &&
+                    if ((Backend == OutputBackend.Asio || BackendInUse == OutputBackend.Asio) && _sync != null &&
                         Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
                     {
                         Exception failed = null;
@@ -427,13 +434,17 @@ namespace Phonograph.Audio
                     {
                         if (version != LoadGeneration) return;
                         _pendingSeek = null;
-                        if (_output == null) _state = PlayerState.Stopped;
-                        else BindQueue(_stream, version);
+                        if (_output == null && _native == null) _state = PlayerState.Stopped;
+                        else
+                        {
+                            BindQueue(_stream, version);
+                            if (_native != null) WatchNative(_nativeFeed);
+                        }
                     }
                     RaiseState();
                     ReportError("加载失败 " + Path.GetFileName(path) + " · " + ex.Message);
                 }
-                finally { reader?.Dispose(); }
+                finally { primed?.Dispose(); reader?.Dispose(); }
             });
         }
 
@@ -455,8 +466,8 @@ namespace Phonograph.Audio
 
         private void BindQueue(BufferedOutput stream, int version)
         {
-            stream.Peek = _dop == null && _outputRate == stream.Current.Spec.SampleRate &&
-                (stream.Current.Spec.Kind != SampleKind.Dsd || DopLimit == 0) ? PeekNext : null;
+            stream.Peek = _native == null && _dop == null && _outputRate == stream.Current.Spec.SampleRate &&
+                (stream.Current.Spec.Kind != SampleKind.Dsd || !DirectDsd) ? PeekNext : null;
             stream.Commit = (current, next) => LoadGeneration == version && CommitNext?.Invoke(current, next) == true;
             stream.Advanced = track => Dispatch(() =>
             {
@@ -502,10 +513,18 @@ namespace Phonograph.Audio
             ThrowIfDisposed();
             lock (_gate)
             {
-                if (_output == null) return;
-                if (_state == PlayerState.Paused) _dop?.PrepareResume();
-                try { _output.Play(); }
-                catch (Exception ex) { ReportError("恢复播放失败 " + ex.Message); return; }
+                if (_nativeFeed != null)
+                {
+                    _nativeFeed.Paused = false;
+                    if (_nativeMonitor == null) WatchNative(_nativeFeed);
+                }
+                else
+                {
+                    if (_output == null) return;
+                    if (_state == PlayerState.Paused) _dop?.PrepareResume();
+                    try { _output.Play(); }
+                    catch (Exception ex) { ReportError("恢复播放失败 " + ex.Message); return; }
+                }
                 _state = PlayerState.Playing;
             }
             RaiseState();
@@ -515,8 +534,12 @@ namespace Phonograph.Audio
         {
             lock (_gate)
             {
-                if (_output == null) return;
-                try { _output.Pause(); } catch { }
+                if (_nativeFeed != null) _nativeFeed.Paused = true;
+                else
+                {
+                    if (_output == null) return;
+                    try { _output.Pause(); } catch { }
+                }
                 _state = PlayerState.Paused;
             }
             RaiseState();
@@ -558,7 +581,8 @@ namespace Phonograph.Audio
         {
             try { StartupDiagnostics?.Invoke(message); } catch { }
         }
-        private void OpenOutput(string path, WaveStream first, AudioSpec spec, TimeSpan start, bool paused, int version)
+        private void OpenOutput(string path, WaveStream first, AudioSpec spec, TimeSpan start, bool paused, int version,
+            ref BufferedTrack primed)
         {
             int outputChannels = BufferedTrack.OutputChannels(path, spec.Channels);
             _fallback = null;
@@ -589,9 +613,18 @@ namespace Phonograph.Audio
 
             try
             {
+                if (_nativeUnsafe) throw new InvalidOperationException(RecoveryError);
+                _nativeReason = null;
                 _dopReason = null;
-                if (spec.Kind == SampleKind.Dsd &&
-                    TryOpenDop(path, spec, start, paused, version)) return;
+                if (spec.Kind == SampleKind.Dsd && NativeLimit > 0 &&
+                    TryNative(spec, ref primed, paused, version)) return;
+                // An injected driver must never fall through to real ASIO or the default endpoint.
+                if (NativeHost != null) throw new InvalidOperationException(_nativeReason ?? "No virtual output");
+                if (spec.Kind == SampleKind.Dsd)
+                {
+                    if (DopLimit > 0 && TryOpenDop(path, spec, start, paused, version)) return;
+                    if (_nativeReason != null) AudioEngineLog("Native DSD → PCM · " + _nativeReason);
+                }
 
                 if (_backend == OutputBackend.Asio && !string.IsNullOrEmpty(_asioDriver))
                 {
@@ -713,8 +746,14 @@ namespace Phonograph.Audio
 
         private void UpdateStatus()
         {
-            if (_stream == null || _target == null) return;
+            if (_stream == null) return;
             var spec = _currentSpec;
+            if (_native != null)
+            {
+                UpdateNativeStatus(spec);
+                return;
+            }
+            if (_target == null) return;
             if (_dop != null)
             {
                 UpdateDopStatus(spec);
@@ -745,8 +784,11 @@ namespace Phonograph.Audio
             if (spec.Kind == SampleKind.Dsd)
             {
                 reasons.Add("DSD 转 PCM");
-                bp.DopReason = _dopReason ?? DopBlockReason(spec, DopLimit, _volume, _bitPerfectMode);
-                if (bp.DopReason != null) reasons.Add(bp.DopReason);
+                bp.NativeReason = _nativeReason;
+                if (_nativeReason != null) reasons.Add(_nativeReason);
+                bp.DopReason = _nativeReason != null && DopLimit == 0 ? null :
+                    _dopReason ?? DopBlockReason(spec, DopLimit, _volume, _bitPerfectMode);
+                if (bp.DopReason != null && bp.DopReason != bp.NativeReason) reasons.Add(bp.DopReason);
             }
             else if (!lossless) reasons.Add("解码后的 PCM，未验证源精度");
             if (_outputRate != spec.SampleRate) reasons.Add("已重采样");
@@ -766,6 +808,13 @@ namespace Phonograph.Audio
         {
             lock (_gate)
             {
+                if (_nativeFeed != null && !_nativeFeed.Muted && (_volume != 1 || !_bitPerfectMode))
+                {
+                    _nativeFeed.Mute();
+                    UpdateStatus();
+                    Reload();
+                    return;
+                }
                 if (_dop != null && !_dop.Muted && (_volume != 1 || !_bitPerfectMode))
                 {
                     _dop.Muted = true;
@@ -775,17 +824,18 @@ namespace Phonograph.Audio
                 }
                 if (_pcm == null) return;
                 // Returning to unity after a software volume change requires
-                // re-opening the device at the DoP carrier rate.
-                bool resumeDop = _pcm.Gain != 1 && _volume == 1 && _currentSpec?.Kind == SampleKind.Dsd &&
-                    DopLimit > 0 && _bitPerfectMode && !_pendingSeek.HasValue;
+                // re-opening the selected DSD route.
+                bool resumeDirect = _pcm.Gain != 1 && _volume == 1 && _currentSpec?.Kind == SampleKind.Dsd &&
+                    DirectDsd && _bitPerfectMode;
                 _pcm.Gain = _volume;
                 UpdateStatus();
-                if (resumeDop) Reload();
+                if (resumeDirect) Reload();
             }
         }
 
         private void DisposeOutput()
         {
+            CloseNative();
             var player = _output;
             var stream = _stream;
             _stream = null;

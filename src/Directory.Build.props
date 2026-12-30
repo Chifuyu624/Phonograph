@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <Version>0.1.0-rc.4-local</Version>
+    <Version>0.1.0-rc.5-local</Version>
     <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
     <IsPackable>false</IsPackable>
     <RepositoryUrl>https://github.com/Chifuyu624/Phonograph</RepositoryUrl>

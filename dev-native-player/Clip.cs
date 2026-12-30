@@ -90,7 +90,17 @@ internal sealed class Clip
     }
 }
 
-internal sealed class Render
+internal sealed partial class NativeSession
+{
+    public Render Stream { get; private set; }
+    internal void Prepare(Clip clip) => Prepare(clip.Rate, type =>
+    {
+        clip.MatchOrder(type);
+        return Stream = new Render(clip);
+    });
+}
+
+internal sealed class Render : INativeFeed
 {
     private readonly Clip _clip;
     private int _lead, _tail, _offset, _muted;

@@ -14,7 +14,8 @@
     <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../dev-native-dsd/Driver.cs;../dev-native-dsd/Probe.cs" />
+    <Compile Include="../src/Shared/NativeTestHost.cs" />
+    <Compile Include="../src/Shared/AsioDriver.cs;../src/Shared/NativeSession.cs;../dev-native-dsd/Probe.cs" />
     <Compile Include="../src/Phonograph.Core/Audio/Dsd/DsfHeader.cs;../src/Phonograph.Core/Audio/Dsd/DsdBlocks.cs;../src/Phonograph.Core/Audio/Dsd/DffFile.cs" />
   </ItemGroup>
 </Project>

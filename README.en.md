@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-Phonograph is a free Windows player for your local music collection. Browse albums, build playlists and switch between WASAPI shared, WASAPI exclusive and ASIO from the playback bar. Compatible DACs can also play DSD over PCM (DoP).
+Phonograph is a free Windows player for your local music collection. Browse albums, build playlists and switch between WASAPI shared, WASAPI exclusive and ASIO from the playback bar. Compatible DACs can also play Native DSD over ASIO or DSD over PCM (DoP).
 
 **[Downloads and releases](https://github.com/Chifuyu624/Phonograph/releases)** · [Getting started](#getting-started) · [FAQ](#faq) · [Report an issue](https://github.com/Chifuyu624/Phonograph/issues/new/choose)
 
@@ -25,14 +25,15 @@ Open **Assets** under the version you want on the [releases page](https://github
 1. Extract the entire Windows ZIP and open the **top-level Phonograph.exe**. Requires .NET Framework 4.8. If both .NET 10 desktop runtimes are missing, the launcher asks before downloading about 140 MiB from Microsoft. [Offline setup](BUILDING.md#windows-启动器验证版) is supported. If prompted for WebView2, download and run the installer. The player will continue automatically.
 2. Choose English in the menu below the button on the welcome screen. You can change it later under **Settings → Appearance → Display language** (设置 → 外观 → 界面语言). Simplified Chinese, Traditional Chinese, Japanese and Korean are also available. Earlier test versions may lack language selection and source analysis.
 3. Select **Add music folder**. Try a small folder first. A fresh profile starts in WASAPI shared mode at 25% volume with DSD converted to PCM.
-4. Click the output mode in the bottom bar to change devices. The player is a 32-bit application and requires a compatible ASIO driver. For DoP, check your DAC’s capabilities and turn down the physical amplifier first. Use hardware volume control during passthrough.
+4. Click the output mode in the bottom bar to change devices. The player is a 32-bit application and requires a compatible ASIO driver. Check your driver and DAC limits, remove your headphones and turn down the amplifier before first using passthrough. Use hardware volume control during passthrough.
 
 ## Listening and organizing
 
 ![Library with playlists, albums and recent tracks from a fictional collection](docs/library.png)
 
 - **MP3.** Play CBR and VBR files with ID3 tags, embedded artwork and lyrics. Existing MP3 entries refresh in the background after an upgrade. Source Analysis shows the decoded spectrum and skips upsampling and bit-depth checks for MP3.
-- **DSD.** Play DSF and uncompressed DFF. Rescan music folders after upgrading to import DFF. DST-compressed files are indexed only. Stereo DSD64, DSD128 and DSD256 require DoP carriers of 176.4, 352.8 and 705.6 kHz respectively. Check the DAC's DoP rating separately from its Native DSD rating. Open the output panel to see why playback switched to PCM.
+- **DSD.** Play DSF and uncompressed DFF. Rescan music folders after upgrading to import DFF. DST-compressed files are indexed only. ASIO Native supports stereo DSD64 through DSD512. DoP requires 176.4, 352.8 and 705.6 kHz carriers for stereo DSD64, DSD128 and DSD256, respectively.
+- **DSD playback.** Enable bit-perfect mode, choose an ASIO driver and select Native DSD, DoP or Auto. Auto tries Native first, then DoP, respecting each limit. A specific WASAPI exclusive device also supports DoP. Passthrough requires 100% software volume. The output panel explains any fallback to PCM. Playback stops if the driver cannot confirm a return to PCM after switching modes.
 - **Library.** Merge alternate artist and album names, assign artwork or select multiple tracks to correct artist credits. These changes stay in the local library. The original files remain untouched.
 - **Queue.** Play a track next or add it to the end. Drag songs to reorder them, or switch to playback history.
 - **Lyrics.** Click the artwork in the playback bar to open the full player. Import an LRC or TXT file and adjust timing.

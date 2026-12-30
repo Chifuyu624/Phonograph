@@ -856,7 +856,7 @@
     const active=bp && !data.resumable && data.state!=='Stopped';
     const asio=active?bp.backend==='Asio':state.asioInfo?.active;
     const mode=asio?'ASIO':(active?bp.exclusiveMode:state.exclusivePreferred)?tr("WASAPI 独占"):tr("WASAPI 共享");
-    $('outText').textContent=active && bp.isDop?(asio?'ASIO · DoP':tr("独占 · DoP")):mode;
+    $('outText').textContent=active && bp.isNativeDsd?'ASIO · Native':active && bp.isDop?(asio?'ASIO · DoP':tr("独占 · DoP")):mode;
     $('btnOutput').title=active?audioDescription(bp.explain):tr("选择音频输出");
     $('outputMode').textContent=mode;
     $('prefMode').textContent=$('outText').textContent;
@@ -864,7 +864,7 @@
       state.devices.find(d=>state.deviceId?d.id===state.deviceId:d.isDefault)?.name) || tr("系统默认设备");
     $('outDetail').hidden=!active;
     $('signalPath').hidden=!active;
-    $('signalStatus').textContent=active?(bp.isDop?tr("DoP 直通"):bp.isBitPerfect?tr("软件路径位完美"):tr("PCM 输出")):'';
+    $('signalStatus').textContent=active?(bp.isNativeDsd?tr("Native DSD 直通"):bp.isDop?tr("DoP 直通"):bp.isBitPerfect?tr("软件路径位完美"):tr("PCM 输出")):'';
     $('signalStatus').classList.toggle('on',!!active && bp.isBitPerfect);
     const source=data.spec;
     $('sourceFormat').textContent=source?.kind==='Lossless'?
@@ -872,14 +872,17 @@
     $('targetLabel').textContent=bp?.exclusiveMode?tr("驱动"):tr("混音");
     $('targetFormat').textContent=audioDescription(bp?.outputFormat) || '';
     const fallback=$('dopFallback');
-    fallback.hidden=!(active && bp.sourceIsDsd && !bp.isDop && bp.dopReason);
+    fallback.hidden=!(active && bp.sourceIsDsd && !bp.isNativeDsd && (bp.nativeReason || bp.dopReason));
     if(!fallback.hidden){
       const mult=source?.dsdMultiplier;
-      const carrier=[64,128,256].includes(mult)?tr("DoP 需要 {0} kHz",mult*44100/16000):'';
+      const carrier=bp.dopReason && data.dopLimit && [64,128,256].includes(mult)?tr("DoP 需要 {0} kHz",mult*44100/16000):'';
       const cap=bp.dopReason==='超过所选 DoP 上限' && data.dopLimit?' DSD'+data.dopLimit:'';
-      fallback.textContent=[carrier,audioDescription(bp.dopReason)+cap].filter(Boolean).join(' · ');
+      const nativeCap=bp.nativeReason==='超过所选 Native DSD 上限' && data.nativeLimit?' DSD'+data.nativeLimit:'';
+      const parts=[bp.nativeReason && audioDescription(bp.nativeReason)+nativeCap,carrier,
+        bp.dopReason && audioDescription(bp.dopReason)+cap];
+      fallback.textContent=[...new Set(parts.filter(Boolean))].join(' · ');
     }
-    $('outDiag').textContent=active?[bp.deviceName,bp.isDop?tr("未验证 DAC 锁定"):audioDescription(bp.reason || bp.explain),
+    $('outDiag').textContent=active?[bp.deviceName,(bp.isDop || bp.isNativeDsd)?tr("未验证 DAC 锁定"):audioDescription(bp.reason || bp.explain),
       data.asioRelayRate?(tr("缓冲")+" ")+data.asioBufferedMs+(" "+tr("ms · 欠载")+" ")+data.asioUnderrun+(document.documentElement.lang==="zh-CN"?" 次":""):''].filter(Boolean).join('\n'):'';
   }
   const seek=$('seek');
@@ -1002,27 +1005,45 @@
     }
   });
 
-  function updateDop(reset=false){
-    const backend=$('backend').value, id=$('device').value;
+  function readDsdChoices(){
+    const mode=$('dsdMode').disabled?'pcm':$('dsdMode').value;
+    return {
+      nativeLimit:$('backend').value==='asio' && ['native','auto'].includes(mode)?Number($('nativeLimit').value):0,
+      dopLimit:['dop','auto'].includes(mode)?Number($('dopLimit').value):0
+    };
+  }
+  function updateDsd(reset=false){
+    const backend=$('backend').value, id=$('device').value, driver=backend+':'+id;
     const available=backend!=='shared' && id && $('bitPerfect').checked;
-    const limit=$('dopLimit');
-    const saved=state.dopDevice===backend+':'+id?state.dopLimit:0;
-    if(!available || reset) {
-      limit.value=String(available && saved || 0);
+    const savedDop=state.dopDevice===driver?state.dopLimit:0;
+    const savedNative=backend==='asio' && state.nativeDevice===driver?state.nativeLimit:0;
+    const mode=$('dsdMode');
+    for(const opt of mode.options){
+      if(['native','auto'].includes(opt.value)) opt.hidden=opt.disabled=backend!=='asio';
+    }
+    mode.disabled=!available;
+    if(!available || reset){
+      mode.value=!available?'pcm':savedNative?(savedDop?'auto':'native'):savedDop?'dop':'pcm';
+      $('nativeLimit').value=String(savedNative || 64);
+      $('dopLimit').value=String(savedDop || 64);
       $('confirmDop').checked=false;
     }
-    limit.disabled=!available;
-    const max=Number(limit.value);
-    const confirm=max>0 && (!saved || max>saved);
+    const {nativeLimit,dopLimit}=readDsdChoices();
+    $('nativeLimitRow').hidden=!nativeLimit;
+    $('dopLimitRow').hidden=!dopLimit;
+    const confirm=nativeLimit>savedNative || dopLimit>savedDop;
     $('dopConsent').hidden=!confirm;
     $('applyOutput').disabled=(backend==='asio' && !id) || (confirm && !$('confirmDop').checked);
     $('dopHelp').textContent=!available?tr("直通需开启位完美，并指定 ASIO 驱动或 WASAPI 独占设备。"):
-      !max?tr("双声道 DSF 和未压缩 DFF 可选 DoP 直通。请按解码器支持的最高 DoP 规格选择。"):
-      (tr("最高载波")+" ")+(max*44.1/16)+(" "+tr("kHz。直通需 100% 音量，调低音量或格式不匹配时转为 PCM。设备若无法识别 DoP 可能产生噪声，首次使用请先断开耳机。"));
+      backend==='asio'?tr("请分别确认驱动的 Native 和 DoP 上限。自动模式先尝试 Native，再尝试 DoP。直通需要 100% 音量，条件不满足时转为 PCM。"):
+      !dopLimit?tr("双声道 DSF 和未压缩 DFF 可选 DoP 直通。请按解码器支持的最高 DoP 规格选择。"):
+      (tr("最高载波")+" ")+(dopLimit*44.1/16)+(" "+tr("kHz。直通需 100% 音量，调低音量或格式不匹配时转为 PCM。设备若无法识别 DoP 可能产生噪声，首次使用请先断开耳机。"));
   }
-  $('dopLimit').onchange=()=>{ $('confirmDop').checked=false; updateDop(); };
-  $('confirmDop').onchange=()=>updateDop();
-  $('bitPerfect').onchange=()=>updateDop(true);
+  for(const key of ['dsdMode','nativeLimit','dopLimit']){
+    $(key).onchange=()=>{ $('confirmDop').checked=false; updateDsd(); };
+  }
+  $('confirmDop').onchange=()=>updateDsd();
+  $('bitPerfect').onchange=()=>updateDsd(true);
   function renderDevices(){
     const asio=$('backend').value==='asio';
     const choices=asio?(state.asioInfo?.list || []).map(d=>[d.name,d.name]):
@@ -1036,7 +1057,7 @@
     $('device').onchange();
   }
   $('device').onchange=()=>{
-    updateDop(true);
+    updateDsd(true);
     const device=state.devices.find(d=>$('device').value?d.id===$('device').value:d.isDefault);
     $('deviceInfo').textContent=$('backend').value==='asio'?tr("播放时直接使用所选驱动。"):
       !device?tr("未获取到设备信息。"):$('backend').value==='shared'?(tr("系统混音 ·")+" ")+device.mixFormat:device.describe;
@@ -1050,7 +1071,7 @@
   };
   $('applyOutput').onclick=()=>{
     cmd('configureOutput',{mode:$('backend').value,id:$('device').value,bitPerfect:$('bitPerfect').checked,
-      dopLimit:Number($('dopLimit').value)});
+      ...readDsdChoices()});
     $('outputModal').close();
   };
   function scanStarted(){
@@ -1093,7 +1114,8 @@
   function route(type,data) {
     // Only translate host status fields. Lyrics, tags, names and user prompts are data.
     if (type==='notice' || type==='error' || type==='sourceCheckError')
-      data.text=data.text?.startsWith('DoP 未开启，改用 PCM · ') || data.text?.endsWith(' · 此 DFF 使用 DST 压缩，暂不支持播放')
+      data.text=data.text?.startsWith('DoP 未开启，改用 PCM · ') || data.text?.startsWith('音频读取失败 · ') ||
+        data.text?.endsWith(' · 此 DFF 使用 DST 压缩，暂不支持播放')
         ?audioDescription(data.text):tr(data.text);
     if (typeof data.error==='string')data.error=tr(data.error);
     if (type==='analysis' || type==='modelStatus')data.message=tr(data.message);

@@ -6,6 +6,7 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SelfContained>false</SelfContained>
     <AssemblyName>Phonograph.Core</AssemblyName>
     <RootNamespace>Phonograph</RootNamespace>
@@ -17,6 +18,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="../Shared/AsioDriver.cs;../Shared/NativeSession.cs" />
     <InternalsVisibleTo Include="Phonograph.LibraryTest" />
     <InternalsVisibleTo Include="Phonograph.Analysis" />
     <InternalsVisibleTo Include="Phonograph.SourceCheck" />

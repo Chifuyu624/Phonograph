@@ -3,8 +3,10 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>$(PhonographFramework)-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\Shared\NativeTestHost.cs" Link="NativeTestHost.cs" />
     <None Update="Fixtures\seek-*.flac" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures\seek-*.mp3" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="..\Phonograph.Core\Phonograph.Core.csproj" />

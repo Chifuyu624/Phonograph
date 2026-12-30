@@ -127,7 +127,7 @@ public sealed partial class AudioEngine
             Backend = _backendInUse, DeviceName = _outputName,
             AsioDriver = _backendInUse == OutputBackend.Asio ? _outputName : null,
             Source = spec, SourceIsDsd = true, SourceBitDepth = 1, OutputBitDepth = _target.Valid,
-            IsDop = true, ExclusiveMode = true, RateMatches = _outputRate * 16 == spec.DsdRate,
+            NativeReason = _nativeReason, IsDop = true, ExclusiveMode = true, RateMatches = _outputRate * 16 == spec.DsdRate,
             DepthSufficient = true, ChannelsMatch = true, NoSoftwareProcessing = !_dop.Muted,
             Reason = _dop.Muted ? "静音，切换至 PCM" : null,
             OutputFormat = $"DoP · {_outputRate / 1000d:0.###} kHz · {_target.Valid} 位载波"

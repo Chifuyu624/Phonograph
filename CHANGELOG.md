@@ -1,4 +1,12 @@
-# Phonograph v0.1.0-rc.4-local
+# Phonograph v0.1.0-rc.5-local
+
+- **ASIO Native DSD**　支持双声道 DSF、未压缩 DFF 的 DSD64、128、256 和 512。支持暂停、跳转和队列续播。同一驱动同一采样率的 Native 曲目切换时保留会话。
+- **自动选择**　在「音频输出 → DSD 播放」分别确认 Native 和 DoP 上限。自动模式按 Native → DoP → PCM 顺序选择可用路径。输出面板显示实际格式和回退原因。默认仍为 PCM，已有 DoP 配置不会自动启用 Native。
+- **兼容性**　主程序需要 32 位 ASIO 驱动。直通需要优先位完美和 100% 软件音量。先调低硬件音量，确认设备支持。驱动请求重置、停止响应或无法确认已恢复 PCM 时停止播放。
+
+ASIO Native DSD now streams stereo DSF and uncompressed DFF at DSD64–512. Auto tries Native, DoP and PCM in order, using separately confirmed limits. Existing DoP preferences stay intact. Check the output panel for the active format and fallback reasons.
+
+## Phonograph v0.1.0-rc.4-local
 
 - **DFF**　重新扫描曲库即可导入。未压缩 DFF 支持播放、进度定位、音源分析和听感分析。可读取 DIIN 和 ID3 标签。DST 压缩的 DFF 可以入库，暂不支持播放。
 - **DSD 直通诊断**　转为 PCM 时，打开播放栏的输出面板查看所需的 DoP 载波和实际回退原因。区分自选上限、ASIO 驱动拒绝采样率和查询失败。仅在设备明确支持对应的 DoP 规格时选择该档。

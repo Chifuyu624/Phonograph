@@ -133,6 +133,15 @@ namespace Phonograph.App
             // Command-line files can start before WebView initialization.
             Engine.Volume = cfg.Volume;
             Engine.ExclusivePreferred = cfg.ExclusivePreferred;
+            Engine.BitPerfectMode = cfg.BitPerfectMode;
+            if (!string.IsNullOrEmpty(cfg.DeviceId)) Engine.DeviceId = cfg.DeviceId;
+            if (!string.IsNullOrEmpty(cfg.AsioDriver))
+            {
+                Engine.AsioDriver = cfg.AsioDriver;
+                if (cfg.Backend == "Asio") Engine.Backend = OutputBackend.Asio;
+            }
+            Engine.RestoreDopPreference(cfg.DopDevice, cfg.DopLimit);
+            Engine.RestoreNativePreference(cfg.NativeDevice, cfg.NativeLimit);
             foreach (string root in cfg.LibraryRoots)
             {
                 Library.AddRoot(root);
@@ -172,6 +181,8 @@ namespace Phonograph.App
             public string AsioDriver { get; set; }
             public int DopLimit { get; set; }
             public string DopDevice { get; set; }
+            public int NativeLimit { get; set; }
+            public string NativeDevice { get; set; }
             public float Volume { get; set; } = 1.0f;
             public string Theme { get; set; } = "light";
             /// <summary>界面自定义覆盖文件（用户改的样式），放在配置目录下。</summary>
