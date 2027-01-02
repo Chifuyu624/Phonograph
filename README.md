@@ -14,7 +14,7 @@ Windows 10 / 11 x64 · 五种界面语言 · [GPLv3](LICENSE) · [构建指南](
 
 ## 下载哪个文件
 
-打开 [Releases](https://github.com/Chifuyu624/Phonograph/releases)，展开对应版本的 **Assets**。可用文件以该版本的附件为准。rc.1 仅提供源码。
+打开 [Releases](https://github.com/Chifuyu624/Phonograph/releases)，展开对应版本的 **Assets**。可用文件以该版本的附件为准。日常听歌推荐基础版。
 
 | 文件名结尾 | 适合谁 |
 | --- | --- |

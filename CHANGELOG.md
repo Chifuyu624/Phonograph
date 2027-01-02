@@ -1,4 +1,12 @@
-# Phonograph v0.1.0-rc.6-local
+# Phonograph v0.1.0
+
+首个正式版。相比公开的 rc.2，本版新增 MP3、未压缩 DFF、ASIO Native DSD 和频谱时间对齐，改进 DSF 尾帧处理、DoP 回退提示和 Native DSD 切回 PCM 的兼容性。
+
+升级时请退出旧版，将新包完整解压到新目录。在设置中重新扫描音乐文件夹即可加入 MP3 和 DFF。已有 DoP 设置不会自动启用 Native DSD。
+
+First stable release. Since rc.2, Phonograph adds MP3, uncompressed DFF, ASIO Native DSD and time-aligned spectrum comparison. This release improves DSF tail handling, DoP fallback messages and PCM recovery after Native DSD. Extract to a new folder and rescan to pick up MP3 and DFF files.
+
+## Phonograph v0.1.0-rc.6-local
 
 - **音源频谱对齐**　比较两个版本时，可在共享时间轴上手动输入偏移或使用波形对齐，频谱与分段热图按重叠片段取样；支持还原，并随离线 HTML 报告保存。
 - **Native DSD 恢复**　修复在部分 ASIO 驱动（例如 BRAVO-HD）上播放 Native DSD 后切回 PCM 时误报“未确认驱动已恢复 PCM”的问题。现在会先退出 DSD 模式并恢复原 PCM 采样率，再重新校验通道类型和时钟；恢复失败时仍会停止输出并提示重连设备。

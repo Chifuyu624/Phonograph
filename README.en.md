@@ -12,7 +12,7 @@ Windows 10 / 11 x64 · Five interface languages · [GPLv3](LICENSE) · [Build gu
 
 ## Which file should I download?
 
-Open **Assets** under the version you want on the [releases page](https://github.com/Chifuyu624/Phonograph/releases). Available files vary by release. The first release candidate, rc.1, contains source only.
+Open **Assets** under the version you want on the [releases page](https://github.com/Chifuyu624/Phonograph/releases). Available files vary by release. For everyday playback, choose the standard Windows package.
 
 | Filename ending | Contents |
 | --- | --- |
