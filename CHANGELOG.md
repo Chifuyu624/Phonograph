@@ -1,4 +1,13 @@
-# Phonograph v0.1.0-rc.5-local
+# Phonograph v0.1.0-rc.6-local
+
+- **音源频谱对齐**　比较两个版本时，可在共享时间轴上手动输入偏移或使用波形对齐，频谱与分段热图按重叠片段取样；支持还原，并随离线 HTML 报告保存。
+- **Native DSD 恢复**　修复在部分 ASIO 驱动（例如 BRAVO-HD）上播放 Native DSD 后切回 PCM 时误报“未确认驱动已恢复 PCM”的问题。现在会先退出 DSD 模式并恢复原 PCM 采样率，再重新校验通道类型和时钟；恢复失败时仍会停止输出并提示重连设备。
+
+Source comparison now aligns two spectra on a shared timeline, using a manual millisecond offset or a measured waveform match. Averages and segment heatmaps use paired samples from the overlap; reset restores each full track, and exported HTML reports keep the alignment offline.
+
+Fixed PCM recovery after Native DSD playback on drivers that keep reporting DSD channel type and clock until the original PCM rate is restored. Failed recovery still stops output and asks to reconnect the device.
+
+## Phonograph v0.1.0-rc.5-local
 
 - **ASIO Native DSD**　支持双声道 DSF、未压缩 DFF 的 DSD64、128、256 和 512。支持暂停、跳转和队列续播。同一驱动同一采样率的 Native 曲目切换时保留会话。
 - **自动选择**　在「音频输出 → DSD 播放」分别确认 Native 和 DoP 上限。自动模式按 Native → DoP → PCM 顺序选择可用路径。输出面板显示实际格式和回退原因。默认仍为 PCM，已有 DoP 配置不会自动启用 Native。

@@ -140,5 +140,48 @@ internal static class NativeTests
         Wait(()=>player.State==PlayerState.Stopped && Volatile.Read(ref error)?.Contains("未确认驱动已恢复 PCM")==true,
             "unsafe restore prevents fallback");
         check(driver.Released && driver.Starts==0 && driver.Mode==1,"Native failed restoration stops output");
+
+        // BRAVO-HD: SET 0 switches the mode, but channel type and clock stay at
+        // DSD values until the original PCM rate is restored with SetHz.
+        var bravo = new NativeTestHost(Require){ DelayPcmTypeUntilRate=true };
+        var bravoSession = new NativeSession(bravo);
+        bravoSession.Prepare(11289600, _ => new SilentNativeFeed());
+        bool bravoReuse = bravoSession.Close();
+        bravo.OutputType(0, out int bravoType);
+        check(bravoReuse && bravo.Mode==0 && bravo.Hz==44100 && bravoType==18 &&
+            bravo.Released && bravo.Frees==1,"Native BRAVO-HD Close restores PCM rate before type check");
+
+        using var bravoEngine = new AudioEngine();
+        NativeTestHost bravoDriver = null;
+        string bravoError = null;
+        bravoEngine.NativeHost = _ => bravoDriver = new NativeTestHost(Require){ DelayPcmTypeUntilRate=true };
+        bravoEngine.Error += (_, message) => Volatile.Write(ref bravoError, message);
+        bravoEngine.ConfigureOutput("asio","virtual",true,256,512);
+        bravoEngine.Load(lower);
+        check(SpinWait.SpinUntil(()=> Volatile.Read(ref bravoError) != null ||
+            (bravoEngine.State==PlayerState.Playing && bravoEngine.CurrentPath==lower),5000) &&
+            bravoEngine.State==PlayerState.Playing && Volatile.Read(ref bravoError)==null &&
+            bravoDriver!=null && bravoDriver.Starts==1,"Native BRAVO-HD starts DSD256 for PCM recovery test");
+        bravoEngine.Load(Path.Combine(AppContext.BaseDirectory,"Fixtures","seek-44100.flac"));
+        check(SpinWait.SpinUntil(()=>Volatile.Read(ref bravoError)!=null,5000),
+            "Native BRAVO-HD DSD to PCM reaches output opening");
+        string pcmError = Volatile.Read(ref bravoError) ?? "";
+        bravoDriver.OutputType(0, out int restoredType);
+        check(!pcmError.Contains("未确认驱动已恢复 PCM") && bravoDriver.Released &&
+            bravoDriver.Mode==0 && bravoDriver.Hz==44100 && restoredType==18,
+            "Native BRAVO-HD DSD to PCM restores driver without unsafe latch");
+        bravoError = null;
+        bravoEngine.NativeHost = _ => bravoDriver = new NativeTestHost(Require){ DelayPcmTypeUntilRate=true };
+        bravoEngine.Load(lower);
+        check(SpinWait.SpinUntil(()=>Volatile.Read(ref bravoError)!=null ||
+            (bravoEngine.State==PlayerState.Playing && bravoEngine.CurrentPath==lower),5000) &&
+            bravoEngine.State==PlayerState.Playing && Volatile.Read(ref bravoError)==null,
+            "Native BRAVO-HD remains reusable after DSD to PCM attempt");
+    }
+
+    private sealed class SilentNativeFeed : INativeFeed
+    {
+        public void Fill(Span<byte> left, Span<byte> right) { left.Fill(0x69); right.Fill(0x69); }
+        public void Mute() { }
     }
 }

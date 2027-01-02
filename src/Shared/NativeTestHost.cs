@@ -18,9 +18,13 @@ internal unsafe class NativeTestHost : IHost
     public bool BadType { get; set; }
     public bool BadClock { get; set; }
     public bool BadBuffer { get; set; }
+    // BRAVO-HD: SET 0 changes the mode, but the channel type and clock stay at
+    // the DSD values until the original PCM rate is restored with SetHz.
+    public bool DelayPcmTypeUntilRate { get; set; }
     public bool Released { get; set; }
     public bool FailStart { get; set; }
     public int Samples { get; init; } = 32768;
+    private bool _pcmTypePending;
     private int Bytes => Samples / 8;
     private delegate* unmanaged[Cdecl]<int,int,void> _callback;
     private delegate* unmanaged[Cdecl]<int,int,IntPtr,IntPtr,int> _notify;
@@ -35,16 +39,34 @@ internal unsafe class NativeTestHost : IHost
         {
             if ((mode == 1 && Reject) || (mode == 0 && RejectRestore)) return -1000;
             Mode = Lie ? 0 : mode;
-            Hz = Mode == 1 ? 2822400 : 48000;
+            if (DelayPcmTypeUntilRate)
+            {
+                if (Mode == 1) { Hz = 2822400; _pcmTypePending = false; }
+                else _pcmTypePending = true;
+            }
+            else
+            {
+                Hz = Mode == 1 ? 2822400 : 48000;
+                _pcmTypePending = false;
+            }
         }
         return Device.Success;
     }
     public int Rate(double hz) => hz <= 22579200 ? 0 : -995;
     public int Clock(out double hz) { hz = Hz; return 0; }
-    public int SetHz(double hz) { if (!BadClock || Mode == 0) Hz = (int)hz; return 0; }
+    public int SetHz(double hz)
+    {
+        if (!BadClock || Mode == 0) Hz = (int)hz;
+        if (Mode == 0) _pcmTypePending = false;
+        return 0;
+    }
     public int Channels(out int inputs, out int outputs) { inputs=0; outputs=2; return 0; }
     public int OutputType(int index, out int type)
-    { type = Mode==0 || (index == 1 && BadType) ? 18 : Type; return 0; }
+    {
+        bool pcm = Mode == 0 && !(DelayPcmTypeUntilRate && _pcmTypePending);
+        type = pcm || (index == 1 && BadType) ? 18 : Type;
+        return 0;
+    }
     public int Sizes(out int min, out int max, out int size, out int step)
     { min=512;max=262144;size=BadBuffer?5123:Samples;step=-1;return 0; }
     public int Create(IntPtr memory, int samples, IntPtr callbacks)

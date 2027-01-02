@@ -223,11 +223,24 @@ internal sealed unsafe partial class NativeSession
         {
             if (_switchAttempt)
             {
-                bool reset = Format(Device.Set, 0);
-                Require(Format(Device.Get, 0) && Type() is 16 or 17 or 18 or 19, "PCM 恢复失败。");
-                if (_device.Clock(out double hz) == 0 && hz != _original)
+                bool setOk = Format(Device.Set, 0);
+                bool ok = Format(Device.Get, 0);
+                double hz = 0;
+
+                // BRAVO-HD only leaves DSD mode after SET 0; its channel type and
+                // clock still report the DSD values until the original PCM rate
+                // is restored. Restore the rate first, then verify PCM readback.
+                if (ok && _device.Clock(out hz) == 0 && hz != _original)
                     Require(_device.SetHz(_original) == 0, "PCM 时钟恢复失败。");
-                Require(reset && _device.Clock(out hz) == 0 && hz == _original, "无法确认恢复后的时钟。");
+
+                if (ok)
+                {
+                    int type = Type();
+                    ok = (uint)(type - 16) <= 3u && _device.Clock(out hz) == 0 && hz == _original;
+                }
+
+                Require(ok, "PCM 恢复失败。");
+                Require(setOk && _device.Clock(out hz) == 0 && hz == _original, "无法确认恢复后的时钟。");
             }
         }
         finally

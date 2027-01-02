@@ -1,4 +1,4 @@
-Phonograph · Windows x64 · v0.1.0-rc.5-local
+Phonograph · Windows x64 · v0.1.0-rc.6-local
 
 解压整个文件夹。双击顶层 Phonograph.exe 启动，保留 player 子目录。
 普通启动会沿用当前用户的曲库和设置。测试空曲库请用 Test-Phonograph.cmd。
